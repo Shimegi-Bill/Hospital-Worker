@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>病房資料庫</title>
-<meta name="claude:search" content="病房資料庫：手機用嘅病房號碼輸入工具。揀配置、日期、科同舊症、轉床、新症，用數字鍵盤輸入房號，按範圍自動分去唔同病房區域，重複變紅色，儲存之後睇現在狀態、按科統計表（FU／New）同每日變化。深綠、白色、深紫三隻顏色。Ward census and daily tally app.">
+<meta name="claude:search" content="病房資料庫：手機用嘅病房號碼輸入工具。揀配置、日期、科同舊症、轉床、新症，用數字鍵盤輸入房號，按範圍自動分去唔同病房區域，重複變紅色，儲存之後睇現在狀態、按科統計表（FU／New）同每日變化。深綠、白色、黑色三隻顏色。Ward census and daily tally app.">
 <meta name="theme-color" content="#0f3b40">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <!-- 版本號：上載前一定要改（格式 日期-次數） -->
-<script>window.__HW_VER='2027.01.01-5';</script>
+<script>window.__HW_VER='2027.01.01-6';</script>
 <!-- 畫面出之前就套用顏色，唔會閃 -->
 <script>try{var m=/"theme":"(\w+)"/.exec(localStorage.getItem('hospital-worker.v4')||'');if(m)document.documentElement.dataset.theme=m[1]}catch(e){}</script>
 <style>
@@ -23,20 +23,20 @@
 :root,[data-theme=green]{
   --bg:#0f3b40; --deep:#0a2b2f; --raise:#1b5157; --line:rgba(255,255,255,.15); --ink:#f3f8f5; --dim:#b3d0ce;
   --plate:#f5f8f3; --pin:#0a2b2f; --off:#c9dcd6; --on:#0a2b2f; --paper:#f5f8f3; --rule:#7d9694; --strip:#0f3b40;
-  --old:#76c9f8; --new:#fcdd61; --move:#61a82d; --old-t:#76c9f8; --new-t:#fcdd61; --move-t:#7cc845;
+  --old:#76c9f8; --move:#fcdd61; --new:#6cb636; --old-t:#76c9f8; --move-t:#fcdd61; --new-t:#6cb636;
   --del:#d93a3f; --bad:#ff9d9d; --warn:#ffc2a8; --hit:#3b7c82; --moved:#2c7a80; --glow:rgba(255,255,255,.1); --shade:rgba(0,0,0,.35);
 }
 [data-theme=white]{
   --bg:#fcfdfc; --deep:#eaf0ee; --raise:#dbe5e2; --line:rgba(15,59,64,.17); --ink:#0f2f33; --dim:#456265;
   --plate:#0f4a50; --pin:#fff; --off:#55787c; --on:#0a2b2f; --paper:#fff; --rule:#8fa5a3; --strip:#0f3b40;
-  --old:#69c1f5; --new:#fbd03c; --move:#67ae32; --old-t:#0a69a1; --new-t:#7f5b00; --move-t:#38690f;
+  --old:#69c1f5; --move:#fbd03c; --new:#67ae32; --old-t:#0a69a1; --move-t:#7f5b00; --new-t:#38690f;
   --del:#d2343a; --bad:#b3202a; --warn:#9a3b12; --hit:#b3c6c1; --moved:#a8dccf; --glow:rgba(15,59,64,.08); --shade:rgba(15,59,64,.2);
 }
-[data-theme=plum]{
-  --bg:#35234f; --deep:#25173a; --raise:#4e3772; --line:rgba(255,255,255,.17); --ink:#f8f4fc; --dim:#d2c3e4;
-  --plate:#faf7fd; --pin:#25173a; --off:#dccfe9; --on:#25173a; --paper:#faf7fd; --rule:#978aa6; --strip:#35234f;
-  --old:#76c9f8; --new:#fcdd61; --move:#68b032; --old-t:#76c9f8; --new-t:#fcdd61; --move-t:#86d04f;
-  --del:#d93a3f; --bad:#ffa3a8; --warn:#ffc2a8; --hit:#7455a6; --moved:#7455a6; --glow:rgba(255,255,255,.11); --shade:rgba(0,0,0,.35);
+[data-theme=black]{
+  --bg:#17191b; --deep:#0a0b0c; --raise:#2f3337; --line:rgba(255,255,255,.18); --ink:#f6f7f8; --dim:#c3c9ce;
+  --plate:#fafbfb; --pin:#101214; --off:#d0d6da; --on:#101214; --paper:#fafbfb; --rule:#8a9196; --strip:#17191b;
+  --old:#76c9f8; --move:#fcdd61; --new:#6cb636; --old-t:#76c9f8; --move-t:#fcdd61; --new-t:#6cb636;
+  --del:#d93a3f; --bad:#ff9d9d; --warn:#ffc2a8; --hit:#565d63; --moved:#4d555b; --glow:rgba(255,255,255,.1); --shade:rgba(0,0,0,.5);
 }
 :root{
   --ac:var(--old); --act:var(--old-t);
@@ -65,8 +65,9 @@ h2,h3{margin:0}
 .w-scroll{flex:1;position:relative;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 
 /* 頂 */
-#top{display:flex;align-items:center;gap:6px;padding:calc(var(--st) + 6px) 8px 6px 18px}
-#wardBtn{display:flex;align-items:center;gap:8px;min-height:44px;font-size:22px;font-weight:700}
+#top{display:flex;align-items:center;gap:6px;padding:calc(var(--st) + 6px) 8px 6px 10px}
+.w-logo{flex:none;width:36px;fill:var(--pin);stroke:none}
+#wardBtn{display:flex;align-items:center;gap:8px;min-height:44px;padding-left:4px;font-size:22px;font-weight:700}
 #wardBtn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #wardBtn svg{flex:none;width:18px}
 #wardBtn{margin-right:auto}
@@ -74,6 +75,7 @@ h2,h3{margin:0}
 #dayBtn.past{background:var(--plate);color:var(--pin)}
 .w-icon{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px}
 .w-icon svg{width:24px}
+#logo svg{width:36px}
 .w-icon:active{background:var(--raise)}
 #dayBtn:not(.past){color:var(--dim)}
 .w-when{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin:0 8px;font-weight:700;text-align:center}
@@ -211,7 +213,7 @@ tr.sum>*{border-bottom:0;border-top:2px solid var(--ink);font-weight:800}
 #form tbody tr[data-w]{cursor:pointer} #form tbody tr[data-w]:active>*{background:#dbe6e0}
 #form .tot{font-weight:800}
 #form thead .date{font:700 17px/1 var(--num)}
-#form .n{background:#fdf0b8}
+#form .n{background:#d9edc4}
 #form .sub>*{border-top:2px solid var(--on)}
 #form small{display:block;margin-top:3px;font-size:13px;font-weight:600}
 .w-sp{display:inline-flex;align-items:center;gap:1px} .w-sp em{font:600 13px/1.15 var(--num);text-align:right} .w-sp s{font:300 30px/1 var(--num);text-decoration:none;opacity:.55}
@@ -275,7 +277,8 @@ table.days tbody tr{cursor:pointer} table.days tbody tr:active{background:var(--
 
 /* 揀配置 */
 #profs{padding:calc(var(--st) + 22px) 16px calc(var(--sb) + 24px)}
-#profs h2{margin:0 2px 18px;font-size:32px}
+#profs h2{display:flex;align-items:center;gap:14px;margin:0 2px 26px;font-size:32px}
+#profs .w-logo{width:58px}
 #profs>*{max-width:560px;margin-inline:auto}
 .w-prof{display:grid;grid-template-columns:1fr 48px;gap:6px;align-items:center;margin-bottom:10px}
 .w-prof .go{display:block;min-height:80px;padding:14px 18px;border-radius:16px;background:var(--raise);text-align:left;transition:transform .2s var(--spring)}
@@ -293,6 +296,7 @@ table.days tbody tr{cursor:pointer} table.days tbody tr:active{background:var(--
 #setup h2{font-size:22px}
 #setupBody{padding:8px 16px calc(var(--sb) + 40px)}
 #setupBody label,.w-lab{display:block;margin:0 0 6px;font-weight:700}
+#profs .w-lab{margin-block:0 10px;font-size:17px}
 #setupBody input,#profs input{width:100%;height:50px;padding:0 12px;border:0;border-radius:12px;background:var(--deep);color:var(--ink);font-family:inherit;font-size:19px;font-weight:600}
 #setupBody input.num{transition:background-color .5s;padding:0 4px;text-align:center;font-family:var(--num);font-size:21px}
 .w-set{display:grid;grid-template-columns:minmax(0,1fr) 66px 66px 40px;gap:8px;align-items:center;margin-bottom:8px}
@@ -334,7 +338,7 @@ dialog .w-btn.main{background:var(--plate)} dialog .w-btn.red{background:var(--d
 #cal button.now{box-shadow:inset 0 0 0 2px var(--dim)}
 #cal button[aria-pressed=true]{background:var(--plate);color:var(--pin)}
 #cal button.rec::after,#cal button.wait::after{content:"";position:absolute;left:50%;bottom:5px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--old-t)}
-#cal button.wait::after{background:var(--new-t)}
+#cal button.wait::after{background:var(--move-t)}
 #cal button[aria-pressed=true]::after{background:var(--pin)}
 #cal button.away:not([aria-pressed=true]){opacity:.38}
 .w-month{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:21px;font-weight:700}
@@ -359,6 +363,7 @@ dialog .w-btn.main{background:var(--plate)} dialog .w-btn.red{background:var(--d
 <body>
 <div id="app" data-cat="old">
   <header id="top">
+    <button id="logo" class="w-icon" aria-label="主頁"></button>
     <button id="wardBtn" aria-haspopup="dialog"><b></b><svg viewBox="0 0 18 18"><path d="M4 7l5 5 5-5"/></svg></button>
     <button id="dayBtn">今日</button>
     <button id="gear" class="w-icon" aria-label="設定"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
@@ -418,7 +423,7 @@ const KEY = 'hospital-worker.v4', OLD = ['hospital-worker.v3', 'hospital-worker.
 const CATS = [['old','舊症'],['move','轉床'],['new','新症']];
 const DEPTS = ['ORT','MED','EMW','IACC'];              // 第一次用嘅科；之後喺設定加減
 const SCOPES = [['now','現在狀態'],['sum','統計'],['trend','每日變化']];
-const THEMES = [['green','深綠'],['white','白色'],['plum','深紫']];
+const THEMES = [['green','深綠'],['white','白色'],['black','黑色']];
 const SPANS = [['week','7 日'],['month','30 日'],['all','全部']];
 const $ = id => document.getElementById(id);
 const app = $('app'), areasEl = $('areas'), pad = $('pad'), sheet = $('sheet');
@@ -426,6 +431,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 const blank = () => ({old:{}, new:{}, move:{}});
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
+// 床牌 logo，同主畫面圖示一樣；下面三粒色＝舊症、轉床、新症
+const LOGO = `<svg class="w-logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="2" width="38" height="27" rx="6" fill="var(--plate)"/><path d="M7 8.2a1.6 1.6 0 0 1 3.2 0V19H30v-1.6a1.6 1.6 0 0 1 3.2 0V23.4a1.6 1.6 0 0 1-3.2 0V22.4H10.2V23.4a1.6 1.6 0 0 1-3.2 0z"/><rect x="12" y="13" width="6.5" height="4.2" rx="2"/><path d="M20 17.2v-.6a3.6 3.6 0 0 1 3.6-3.6h1.9a3.6 3.6 0 0 1 3.6 3.6v.6z"/>${['old', 'move', 'new'].map((c, i) => `<rect x="${1 + i * 13}" y="32" width="12" height="6.5" rx="2" fill="var(--${c})"/>`).join('')}</svg>`;
 const ICON = {
   plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
   x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>',
@@ -476,7 +483,7 @@ function clean(s){
   const pick = (v, l) => l.some(x => x[0] === v) ? v : l[0][0];
   const profiles = (Array.isArray(s.profiles) ? s.profiles : [{...s, id:'p1', name:'配置 1'}]).map(cleanProf).filter(Boolean);
   if(!profiles.length) return null;
-  return attach({v:4, theme:pick(s.theme, THEMES), at:profiles.some(p => p.id === s.at) ? s.at : profiles[0].id, cat:pick(s.cat, CATS), view:s.view === 'stat' ? 'stat' : 'in', scope:pick(s.scope, SCOPES), span:pick(s.span, SPANS), profiles});
+  return attach({v:4, theme:s.theme === 'plum' ? 'black' : pick(s.theme, THEMES), at:profiles.some(p => p.id === s.at) ? s.at : profiles[0].id, cat:pick(s.cat, CATS), view:s.view === 'stat' ? 'stat' : 'in', scope:pick(s.scope, SCOPES), span:pick(s.span, SPANS), profiles});
 }
 function cleanProf(s){
   if(!s || !Array.isArray(s.wards)) return null;
@@ -696,7 +703,7 @@ let picking = S.profiles.length > 1 && (() => { try{ return !sessionStorage.getI
 const countOf = l => { const w = l.flatMap(p => p.wards); return `${w.length} 個病房、${w.reduce((n, x) => n + Object.keys(x.days).length, 0)} 日紀錄`; };
 function renderProfs(){
   $('profs').style.paddingBottom = '';
-  $('profs').innerHTML = `<h2>揀配置</h2>${S.profiles.map(p => `<div class="w-prof" data-p="${esc(p.id)}"><button class="go" aria-current="${p.id === S.at}"><b>${esc(p.name)}</b><span>${p.wards.length ? p.wards.map(w => esc(w.name)).join('、') : '未有病房'}</span></button>
+  $('profs').innerHTML = `<h2>${LOGO}病房資料庫</h2><h3 class="w-lab">配置</h3>${S.profiles.map(p => `<div class="w-prof" data-p="${esc(p.id)}"><button class="go" aria-current="${p.id === S.at}"><b>${esc(p.name)}</b><span>${p.wards.length ? p.wards.map(w => esc(w.name)).join('、') : '未有病房'}</span></button>
     <button class="w-icon" data-act="edit" aria-label="改 ${esc(p.name)}">${ICON.pen}</button></div>`).join('')}<button class="w-btn" data-act="new">${ICON.plus}新配置</button>`;
 }
 function useProf(id){ S.at = id; picking = false; D = W = areasWas = null; day = today(); try{ sessionStorage.setItem(PICKED, 1); }catch(e){} save(); render(); }
@@ -1347,6 +1354,8 @@ function toast(s){ const t = $('toast'); t.textContent = s; t.classList.add('ope
 $('first').onclick = newWard;
 $('homeProf').onclick = pickProf;
 $('homeIn').onclick = () => $('file').click();
+$('logo').innerHTML = LOGO;
+$('logo').onclick = pickProf;                      // 返主頁
 $('wardBtn').onclick = wardSheet;
 $('gear').onclick = () => openSetup();
 $('dayBtn').onclick = () => setDay(today());
