@@ -37,5 +37,10 @@
 GitHub：Settings → Pages → Deploy from a branch → `main` → `/ (root)`。
 iPhone 用 Safari 開網址 → 分享 → 加入主畫面。
 
+## 安全
+- 匯入檔同存檔入 App 之前逐樣檢查（`clean()`）：格式唔啱、冇可能嘅日期、怪名、過大嘅都唔要，唔會令 App 開唔到
+- `index.html` 頂部有一行 Content-Security-Policy：唔准行外面嘅代碼，唔准連去其他網站。要加外面嘅圖、字體、程式，要先改嗰行
+- 畫面上所有由用家打嘅字都要經 `esc()`
+
 ## 上載新版本
 改 `index.html` 入面 `window.__HW_VER`（格式 `日期-次數`），手機會自動更新。

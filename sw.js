@@ -8,14 +8,18 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 
 self.addEventListener('fetch', e => {
-  const url = new URL(e.request.url);
+  const url = new URL(e.request.url), name = url.pathname.slice(new URL(self.registration.scope).pathname.length);
   if (e.request.method !== 'GET' || url.origin !== location.origin || url.searchParams.has('vcheck')) return;
-  const key = e.request.mode === 'navigate' ? './' : e.request;
+  // 淨係理 App 自己嘅檔案。直接開圖示、README 呢啲唔好掂，唔係會冚咗離線嗰版
+  const page = name === '' || name === 'index.html', key = page ? './' : name;
+  if (!FILES.includes(key)) return;
+  const good = r => r.ok && !r.redirected && (!page || (r.headers.get('content-type') || '').includes('text/html'));
   const net = fetch(e.request.url, {cache: 'no-cache'}).then(async r => {
-    if (r.ok) await (await caches.open(CACHE)).put(key, r.clone());
+    if (good(r)) await (await caches.open(CACHE)).put(key, r.clone());
     return r;
   });
   e.waitUntil(net.catch(() => {}));
   const old = ms => new Promise(ok => setTimeout(ok, ms)).then(() => caches.match(key));
-  e.respondWith(Promise.race([net, old(3000).then(r => r || net)]).catch(() => old(0).then(r => r || Response.error())));
+  const sure = net.then(r => r.ok ? r : old(0).then(c => c || r));      // 伺服器出錯：用上次嗰份
+  e.respondWith(Promise.race([sure, old(3000).then(r => r || sure)]).catch(() => old(0).then(r => r || Response.error())));
 });
