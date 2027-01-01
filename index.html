@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>病房資料庫</title>
-<meta name="claude:search" content="病房資料庫：手機用嘅病房號碼輸入工具。揀日期同舊症、轉床、新症，用數字鍵盤輸入房號，按範圍自動分去唔同病房區域，重複變紅色，確定之後睇現在狀態、按科統計表（FU／New）同每日變化。深綠色底、白色門牌號碼。Ward census and daily tally app.">
+<meta name="claude:search" content="病房資料庫：手機用嘅病房號碼輸入工具。揀日期、科同舊症、轉床、新症，用數字鍵盤輸入房號，按範圍自動分去唔同病房區域，重複變紅色，確定之後睇現在狀態、按科統計表（FU／New）同每日變化。深綠色底、白色門牌號碼。Ward census and daily tally app.">
 <meta name="theme-color" content="#0f3b40">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <!-- 版本號：上載前一定要改（格式 日期-次數） -->
-<script>window.__HW_VER='2027.01.01-3';</script>
+<script>window.__HW_VER='2027.01.01-4';</script>
 <style>
 :root{
   --bg:#0f3b40; --deep:#0a2b2f; --raise:#1b5157; --line:rgba(255,255,255,.15);
@@ -49,11 +49,20 @@ h2,h3{margin:0}
 #wardBtn svg{flex:none;width:18px}
 #wardBtn{margin-right:auto}
 #dayBtn{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--raise);font-weight:700}
-#dayBtn svg{width:20px}
 #dayBtn.past{background:var(--plate);color:var(--on)}
 .w-icon{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px}
 .w-icon svg{width:24px}
 .w-icon:active{background:var(--raise)}
+#dayBtn:not(.past){color:var(--dim)}
+.w-when{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin:0 8px;font-weight:700;text-align:center}
+.w-when .w-icon:disabled{opacity:.25}
+.w-when .pick{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;font-size:19px;white-space:nowrap}
+.w-when .pick svg{width:20px}
+#depts{display:flex;gap:4px;margin:2px 16px 10px;padding:4px;border-radius:14px;background:var(--deep);overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+#depts button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;min-width:66px;min-height:42px;padding:0 10px;border-radius:11px;font-weight:700;white-space:nowrap}
+#depts [aria-pressed=true]{background:var(--plate);color:var(--on)}
+#depts i{font:700 16px/1 var(--num);opacity:.7}
+#depts i.bad{opacity:1;padding:4px 6px;border-radius:7px;background:var(--del);color:#fff}
 #editing{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:0 10px 8px 18px;font-weight:600}
 #editing button{min-height:40px;padding:0 16px;border-radius:10px;background:var(--raise)}
 
@@ -134,14 +143,11 @@ h2,h3{margin:0}
 
 /* 統計 */
 #stat{padding:0 0 28px}
+#stat .w-when{margin-top:6px}
 #scope,#span{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 16px 0;padding:4px;border-radius:14px;background:var(--deep)}
 #scope button,#span button{min-height:44px;border-radius:11px;font-weight:700;white-space:nowrap}
 #span{margin-top:12px;background:none;padding:0;gap:8px} #span button{background:var(--raise)}
 #scope [aria-pressed=true],#span [aria-pressed=true]{background:var(--plate);color:var(--on)}
-#when{display:flex;align-items:center;justify-content:space-between;min-height:52px;margin:6px 8px 0;font-weight:700;text-align:center}
-#when .w-icon:disabled{opacity:.25}
-#when .pick{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;font-size:19px}
-#when .pick svg{width:20px}
 #sum{display:grid;grid-template-columns:repeat(4,1fr);color:var(--on)}
 #sum div{padding:9px 6px 11px 16px;animation:w-rise .42s var(--snap) backwards}
 #sum div:nth-child(2){animation-delay:.05s} #sum div:nth-child(3){animation-delay:.1s} #sum div:nth-child(4){animation-delay:.15s;background:var(--plate)}
@@ -161,9 +167,12 @@ tr.sum>*{border-bottom:0;border-top:2px solid var(--ink);font-weight:800}
 /* 現在狀態：每區第一行舊症跟住轉床，新症另一行 */
 .w-now{margin:0 16px;padding:14px 0 16px;border-bottom:1px solid var(--line)}
 .w-now h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0!important;font-size:21px;overflow-wrap:anywhere}
-.w-now h3 span{font:700 24px/1 var(--num)}
+.w-now h3 .n{font:700 24px/1 var(--num)}
 .w-now.nil h3{opacity:.5}
-.w-now div{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.w-now div{display:grid;grid-template-columns:1fr auto;gap:12px;margin-top:10px}
+.w-now p{display:flex;flex-wrap:wrap;gap:7px;margin:0}
+.w-now div b{min-width:30px;text-align:right;font:700 28px/42px var(--num);font-variant-numeric:tabular-nums} .w-now b.c-old{color:var(--old)} .w-now b.c-new{color:var(--new)}
+.w-now small{margin-left:8px;color:var(--dim);font-size:15px}
 .w-now i{display:grid;place-items:center;min-width:46px;height:42px;padding:0 8px;border-radius:10px;color:var(--on);font:700 21px/1 var(--num);font-variant-numeric:tabular-nums}
 .w-now i.dup{background:var(--del);color:#fff}
 
@@ -182,7 +191,6 @@ tr.sum>*{border-bottom:0;border-top:2px solid var(--ink);font-weight:800}
 #form .n{background:#fdf0b8}
 #form .sub>*{border-top:2px solid var(--on)}
 #form small{display:block;margin-top:3px;font-size:13px;font-weight:600}
-#form th button{min-height:36px;padding:0 6px;border-radius:8px;background:var(--on);color:var(--plate);font-weight:700;font-size:14px}
 .w-sp{display:inline-flex;align-items:center;gap:1px} .w-sp em{font:600 13px/1.15 var(--num);text-align:right} .w-sp s{font:300 30px/1 var(--num);text-decoration:none;opacity:.55}
 #form.more tr>:last-child::before{content:"";position:absolute;right:100%;top:0;bottom:0;width:16px;background:linear-gradient(90deg,transparent,rgba(10,43,47,.38));pointer-events:none}
 @media(max-width:700px){
@@ -190,9 +198,17 @@ tr.sum>*{border-bottom:0;border-top:2px solid var(--ink);font-weight:800}
   #form.tight thead tr:nth-child(2)>*{font-size:12px} #form.tight .w-sp em{font-size:12px} #form.tight .w-sp s{font-size:24px} #form.tight tr>:first-child{min-width:0} #form.tight tbody tr[data-w]>:first-child{font-size:14px} #form.tight thead .date{font-size:15px}
   #form.tight thead tr:first-child>:last-child{font-size:12px}
 }
+.w-tools{display:flex;justify-content:flex-end;margin:0 16px}
+.w-tools button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--raise);font-weight:700}
+.w-tools svg{width:20px} .w-tools i{font:700 16px/1 var(--num);opacity:.75}
+.w-col{display:grid;grid-template-columns:1fr 48px 48px;gap:8px;margin-bottom:8px}
+.w-col button{min-height:50px;border-radius:13px;background:var(--bg);font-weight:700}
+.w-col button:disabled{opacity:.3}
+.w-col .on{display:flex;align-items:center;gap:12px;padding:0 16px;text-align:left}
+.w-col .on svg{width:22px;visibility:hidden} .w-col .on[aria-pressed=true]{background:var(--plate);color:var(--on)} .w-col .on[aria-pressed=true] svg{visibility:visible}
+.w-col .w-icon{width:48px;height:50px}
 table.area td small{margin-left:8px;color:var(--dim);font-size:14px;font-weight:600}
 table.area .grp td{padding:16px 0 8px;font-size:19px;font-weight:800}
-.w-acts{display:flex;gap:10px;margin:22px 16px 0}
 .w-none{display:grid;place-content:center;justify-items:center;gap:22px;min-height:45vh;font-size:22px;font-weight:700}
 .w-none .w-btn{font-size:17px}
 table.days th:first-child,table.days td:first-child{width:25%}
@@ -241,11 +257,14 @@ table.days tbody tr{cursor:pointer} table.days tbody tr:active{background:var(--
 #setupBody label,.w-lab{display:block;margin:0 0 6px;font-weight:700}
 #setupBody input{width:100%;height:50px;padding:0 12px;border:0;border-radius:12px;background:var(--deep);color:var(--ink);font-family:inherit;font-size:19px;font-weight:600}
 #setupBody input.num{transition:background-color .5s;padding:0 4px;text-align:center;font-family:var(--num);font-size:21px}
-.w-set{display:grid;grid-template-columns:minmax(0,1fr) 64px 58px 58px 36px;gap:6px;align-items:center;margin-bottom:8px}
+.w-set{display:grid;grid-template-columns:minmax(0,1fr) 66px 66px 40px;gap:8px;align-items:center;margin-bottom:8px}
 #setupBody input.moved{background:#2c7a80;transition-duration:0s}
-.w-set .dept{min-width:0;height:50px;padding:0 4px;border-radius:12px;background:var(--raise);font-weight:700;font-size:16px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.w-set button.dept.nil{background:none;box-shadow:inset 0 0 0 2px var(--new);color:var(--new)}
-.w-set .w-icon{width:36px}
+#deptBox{margin-top:30px}
+.w-dept{display:grid;grid-template-columns:1fr 40px;gap:8px;margin-bottom:8px}
+.w-dept>button:first-child{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:0 8px 0 12px;border-radius:12px;background:var(--deep);font-weight:700;font-size:19px}
+.w-dept span{padding:7px 11px;border-radius:9px;color:var(--dim);font-size:15px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.w-dept [aria-pressed=true] span{background:var(--plate);color:var(--on);box-shadow:none}
+.w-dept .w-icon{width:40px;height:50px}
 .w-set.head{margin:26px 0 6px;font-weight:700}
 .w-set.head span:nth-child(n+2){text-align:center}
 .w-warn{margin:0 0 12px;color:#ffc2a8;font-weight:600}
@@ -280,15 +299,15 @@ dialog .w-btn.main{background:var(--plate)} dialog .w-btn.red{background:var(--d
 
 @media(min-width:760px){
   #areas{display:grid;grid-template-columns:1fr 1fr;column-gap:36px;align-content:start;padding-inline:28px}
-  #top,#band,#bar,#editing{padding-inline:28px}
+  #top,#band,#bar,#editing{padding-inline:28px} #depts{margin-inline:28px}
   #stat{padding-inline:max(28px,calc(50% - 450px))} #stat>*,#stat h3{margin-inline:0} #form{margin-inline:0} #stat table{width:100%} #chart{margin-inline:0}
   #setupBody>*{max-width:620px;margin-inline:auto} #setupBody{padding-inline:28px}
   #setup header{padding-inline:28px}
   #setupBody>.w-btn{display:flex}
 }
-@media(max-height:700px){.typing #editing{display:none}}
+@media(max-height:700px){.typing #editing,.typing #date,.typing #depts{display:none}}
 @media(max-width:380px){#form th,#form td{padding-inline:2px} #setupBody .w-set input[data-f=name]{padding:0 8px}}
-@media(max-width:350px){#tabs button,#scope button{font-size:15px} #sum div{padding-inline:12px 4px} .w-set{grid-template-columns:minmax(0,1fr) 52px 50px 50px 30px;gap:5px} .w-set input.num{font-size:17px} .w-set .w-icon{width:30px} #form td:not(:first-child){min-width:30px;font-size:18px} #dayBtn{padding:0 10px} #bar{gap:8px} #bar .w-btn{padding:0 12px;gap:6px} #bar .w-group{gap:8px} th{padding-left:0;font-size:13px}}
+@media(max-width:350px){#tabs button,#scope button{font-size:15px} #sum div{padding-inline:12px 4px} .w-set{grid-template-columns:minmax(0,1fr) 58px 58px 36px;gap:6px} .w-set .w-icon{width:36px} #depts{gap:0} #depts button{min-width:60px;padding:0 6px;gap:4px;font-size:15px} #form td:not(:first-child){min-width:30px;font-size:18px} #dayBtn{padding:0 10px} #bar{gap:8px} #bar .w-btn{padding:0 12px;gap:6px} #bar .w-group{gap:8px} th{padding-left:0;font-size:13px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,dialog::backdrop{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -296,7 +315,7 @@ dialog .w-btn.main{background:var(--plate)} dialog .w-btn.red{background:var(--d
 <div id="app" data-cat="old">
   <header id="top">
     <button id="wardBtn" aria-haspopup="dialog"><b></b><svg viewBox="0 0 18 18"><path d="M4 7l5 5 5-5"/></svg></button>
-    <button id="dayBtn" aria-haspopup="dialog"></button>
+    <button id="dayBtn">今日</button>
     <button id="gear" class="w-icon" aria-label="設定病房"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
   </header>
   <div id="editing" hidden><span></span><button></button></div>
@@ -308,9 +327,11 @@ dialog .w-btn.main{background:var(--plate)} dialog .w-btn.red{background:var(--d
   </main>
 
   <main id="in" hidden>
+    <div id="date" class="w-when"></div>
+    <div id="depts" aria-label="科"></div>
     <div id="band">
       <div id="tabs" role="tablist" aria-label="類別"></div>
-      <div id="allRow" class="w-row"><b>全部</b><button class="w-box" data-box="*" aria-label="全部：輸入號碼"></button></div>
+      <div id="allRow" class="w-row"><b></b><button class="w-box" data-box="*"></button></div>
     </div>
     <div id="areas" class="w-scroll"></div>
   </main>
@@ -346,9 +367,9 @@ dialog .w-btn.main{background:var(--plate)} dialog .w-btn.red{background:var(--d
 'use strict';
 (()=>{
 const VER = window.__HW_VER, TRIAL = !!window.__HW_TRIAL;
-const KEY = 'hospital-worker.v2', OLD = 'hospital-worker.v1';
+const KEY = 'hospital-worker.v3', OLD = ['hospital-worker.v2', 'hospital-worker.v1'];      // 舊存檔只讀唔改
 const CATS = [['old','舊症'],['move','轉床'],['new','新症']];
-const DEPTS = ['ORT','MED','EMW','IACC'];              // 科：統計表嘅直欄
+const DEPTS = ['ORT','MED','EMW','IACC'];              // 第一次用嘅科；之後喺設定加減
 const SCOPES = [['now','現在狀態'],['sum','統計'],['trend','每日變化']];
 const SPANS = [['week','7 日'],['month','30 日'],['all','全部']];
 const $ = id => document.getElementById(id);
@@ -365,6 +386,9 @@ const ICON = {
   pen:'<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM13 8l3 3"/></svg>',
   prev:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
   cal:'<svg viewBox="0 0 24 24"><path d="M4 9h16M8 3v4M16 3v4M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>',
+  up:'<svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg>',
+  down:'<svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>',
+  cols:'<svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM9.5 5v14M14.5 5v14"/></svg>',
   next:'<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>'
 };
 
@@ -379,13 +403,15 @@ const dayText = k => `${md(k)}（${'日一二三四五六'[dateOf(k).getDay()]}�
 const signed = n => n > 0 ? '+' + n : n < 0 ? '−' + -n : '冇變';
 
 /* ================= 資料 =================
-   病房 {id, name, areas:[{id,name,dept,from,to}], days:{日期:{t, areas, d}}, drafts:{日期:d}}
-   每日一張表：days 係已確定，drafts 係未確定；d = {類別:{區域 id:[號碼]}}，次序就係輸入次序 */
+   S.depts 科嘅次序（輸入同統計都跟）、S.hide 統計唔顯示嘅科
+   病房 {id, name, dept:預設科, areas:[{id,name,from,to}], days:{日期:{t, dept, areas, d}}, drafts:{日期:d}}
+   每日一張表：days 係已儲存，drafts 係未儲存；d = {類別:{格:[號碼]}}，次序就係輸入次序
+   格：預設科用區域 id（有號碼範圍）；其他科全部病床都可能有，唔分區，一科一格 '#MED' */
 let day = today(), known = day;                   // 而家睇緊／輸入緊邊日，開 App 一定係今日
 let S = load();
 function load(){
   const read = k => { try{ return clean(JSON.parse(localStorage.getItem(k))); }catch(e){ return null; } };
-  return read(KEY) || read(OLD) || {v:2, cur:null, cat:'old', view:'in', scope:'now', span:'week', wards:[]};
+  return [KEY, ...OLD].reduce((x, k) => x || read(k), null) || {v:3, cur:null, cat:'old', view:'in', scope:'now', span:'week', depts:[...DEPTS], hide:[], wards:[]};
 }
 function pour(d, f){ const o = blank(); for(const [c] of CATS) for(const [a, l] of Object.entries((d && d[c]) || {})) if(Array.isArray(l)) o[c][a] = l.map(f); return o; }
 const live = d => pour(d, n => ({k:uid(), n:String(n)}));       // 存檔 → 輸入畫面
@@ -393,11 +419,12 @@ const live = d => pour(d, n => ({k:uid(), n:String(n)}));       // 存檔 → �
 function clean(s){
   if(!s || !Array.isArray(s.wards)) return null;
   const num = v => v === null || v === undefined || v === '' || !Number.isFinite(+v) ? null : Math.abs(Math.trunc(+v));
-  const areas = l => (Array.isArray(l) ? l : []).map(a => { let f = num(a.from), t = num(a.to); if(f !== null && t !== null && f > t) [f, t] = [t, f]; return {id:String(a.id), name:String(a.name), dept:String(a.dept || ''), from:f, to:t}; });
+  const areas = l => (Array.isArray(l) ? l : []).map(a => { let f = num(a.from), t = num(a.to); if(f !== null && t !== null && f > t) [f, t] = [t, f]; return {id:String(a.id), name:String(a.name), from:f, to:t}; });
+  const text = l => [...new Set((Array.isArray(l) ? l : []).map(x => String(x).trim()).filter(Boolean))], found = [];
   const edit = d => pour(d, x => ({k:String(x.k), n:String(x.n)}));
   const wards = s.wards.map(w => {
-    const o = {id:String(w.id), name:String(w.name), areas:areas(w.areas), days:{}, drafts:{}};
-    for(const [k, r] of Object.entries(w.days || {})) if(/^\d{4}-\d\d-\d\d$/.test(k)) o.days[k] = {t:+r.t || 0, areas:areas(r.areas), d:pour(r.d, String)};
+    const o = {id:String(w.id), name:String(w.name), dept:String(w.dept || ''), areas:areas(w.areas), days:{}, drafts:{}};
+    for(const [k, r] of Object.entries(w.days || {})) if(/^\d{4}-\d\d-\d\d$/.test(k)) o.days[k] = {t:+r.t || 0, dept:String(r.dept || ''), areas:areas(r.areas), d:pour(r.d, String)};
     for(const [k, d] of Object.entries(w.drafts || {})) if(/^\d{4}-\d\d-\d\d$/.test(k)) o.drafts[k] = edit(d);
     for(const r of (Array.isArray(w.recs) ? w.recs : []).slice().sort((a, b) => a.t - b.t)){
       const k = keyOf(new Date(+r.t || 0)), d = pour(r.d, String); if(!total(d)) continue;
@@ -406,10 +433,21 @@ function clean(s){
       for(const [c] of CATS) for(const a in d[c]) x.d[c][a] = [...new Set([...(x.d[c][a] || []), ...d[c][a]])];
     }
     if(w.draft && total(edit(w.draft))) o.drafts[today()] = edit(w.draft);
+    if(!o.dept){                                   // 第三版之前：科係跟區域。最多區域嗰科做預設，其他科嘅號碼搬去嗰科自己一格
+      const all = [...(w.areas || []), ...Object.values(w.days || {}).flatMap(r => r.areas || [])], of = {}, n = {};
+      for(const a of all) if(a.dept && !of[a.id]) of[a.id] = String(a.dept);
+      for(const a of w.areas || []) if(a.dept) n[a.dept] = (n[a.dept] || 0) + 1;
+      o.dept = Object.keys(n).sort((a, b) => n[b] - n[a])[0] || 'ORT';
+      for(const d of [...Object.values(o.days).map(r => r.d), ...Object.values(o.drafts)]) for(const [c] of CATS) for(const a in of) if(of[a] !== o.dept && d[c][a]){ d[c]['#' + of[a]] = [...(d[c]['#' + of[a]] || []), ...d[c][a]]; delete d[c][a]; }
+      found.push(...Object.values(of));
+    }
+    for(const r of Object.values(o.days)) r.dept = r.dept || o.dept;
+    found.push(o.dept);
     return o;
   });
   const pick = (v, l) => l.some(x => x[0] === v) ? v : l[0][0];
-  return {v:2, cur:wards.some(w => w.id === s.cur) ? s.cur : (wards[0] ? wards[0].id : null), cat:pick(s.cat, CATS), view:s.view === 'stat' ? 'stat' : 'in', scope:pick(s.scope, SCOPES), span:pick(s.span, SPANS), wards};
+  const depts = text([...(Array.isArray(s.depts) ? s.depts : DEPTS), ...found]);
+  return {v:3, depts, hide:text(s.hide), cur:wards.some(w => w.id === s.cur) ? s.cur : (wards[0] ? wards[0].id : null), cat:pick(s.cat, CATS), view:s.view === 'stat' ? 'stat' : 'in', scope:pick(s.scope, SCOPES), span:pick(s.span, SPANS), wards};
 }
 function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }
@@ -424,21 +462,44 @@ const rangeText = a => { const r = range(a); return r ? r[0] + '–' + r[1] : ''
 const has = (d, a) => CATS.some(([c]) => (d[c][a.id] || []).length);
 const rest = (d, old) => old.filter(a => !ward().areas.some(b => b.id === a.id) && has(d, a));   // 已經刪咗但仲有號碼嘅區域
 
-// 輸入緊嗰日嘅表：有未確定就用佢，冇就由已確定嗰份抄一份（未改之前唔會存）
+// 科
+let D = null;                                     // 輸入緊邊科；null = 呢個病房嘅預設科
+const other = k => k[0] === '#';                  // 唔係預設科嗰格
+const inData = d => [...new Set(CATS.flatMap(([c]) => Object.keys(d[c]).filter(k => other(k) && d[c][k].length).map(k => k.slice(1))))];
+const deptsNow = () => [...new Set([...S.depts, ward().dept, ...inData(data())])];
+const dept = () => D && deptsNow().includes(D) ? D : ward().dept;
+const deptOf = k => other(k) ? k.slice(1) : ward().dept;
+const sizeOf = (d, c, x) => Object.entries(d[c]).reduce((n, [k, l]) => n + (deptOf(k) === x ? l.length : 0), 0);
+// 預設科由 was 變做 now：舊預設科嘅號碼收埋一格，新預設科嘅號碼按範圍分區
+function adapt(d, was, now, areasWas, areas){
+  if(was === now) reroute(d, areasWas, areas);
+  for(const [c] of CATS){
+    if(was !== now) for(const k of Object.keys(d[c])) if(!other(k)){ if(d[c][k].length) (d[c]['#' + was] || (d[c]['#' + was] = [])).push(...d[c][k]); delete d[c][k]; }
+    const l = d[c]['#' + now]; if(!l) continue;
+    delete d[c]['#' + now];
+    for(const x of l){ const a = areas.find(b => inside(b, x.n)) || areas[0]; (d[c][a.id] || (d[c][a.id] = [])).push(x); }
+  }
+}
+
+// 輸入緊嗰日嘅表：有未儲存就用佢，冇就由已儲存嗰份抄一份（未改之前唔會存）
 let W = null;
+const fresh0 = (w, r) => { const d = r ? live(r.d) : blank(); if(r) adapt(d, r.dept, w.dept, r.areas, w.areas); return d; };
 function data(){
   const w = ward(), r = w.days[day];
   if(w.drafts[day]) return w.drafts[day];
-  if(!W || W.w !== w || W.day !== day || W.r !== r){ W = {w, day, r, d:r ? live(r.d) : blank()}; if(r) reroute(W.d, r.areas, w.areas); }
+  if(!W || W.w !== w || W.day !== day || W.r !== r) W = {w, day, r, d:fresh0(w, r)};
   return W.d;
 }
-function touch(){                                  // 改完號碼就叫
-  const w = ward(), d = data();
-  if(total(d) || w.days[day]) w.drafts[day] = d; else delete w.drafts[day];
-  W = null; save();
+const plain = d => JSON.stringify(CATS.map(([c]) => Object.entries(d[c]).filter(x => x[1].length).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([k, l]) => [k, l.map(x => x.n)])));
+function touch(){                                  // 改完號碼就叫；改返同原本一樣就唔算有更改
+  const w = ward(), r = w.days[day], d = data();
+  if(plain(d) !== plain(fresh0(w, r))) w.drafts[day] = d;
+  else{ delete w.drafts[day]; W = {w, day, r, d}; }
+  save();
 }
 const listOf = aid => data()[S.cat][aid] || (data()[S.cat][aid] = []);
-const areasNow = () => { const w = ward(), r = w.days[day]; return w.areas.concat(r ? rest(data(), r.areas) : []); };
+const areasAll = () => { const w = ward(), r = w.days[day]; return w.areas.concat(r ? rest(data(), r.areas) : []); };
+const areasNow = () => { const x = dept(); return x === ward().dept ? areasAll() : [{id:'#' + x, name:x, from:null, to:null}]; };
 // 區域範圍改咗：本來啱區嘅號碼，跟新範圍搬去新區
 function reroute(d, was, now){
   for(const [c] of CATS) for(const a of was){
@@ -451,18 +512,18 @@ function reroute(d, was, now){
     });
   }
 }
-// 房號唔會重複：同一日三個類別入面出現多過一次就係重複。回傳 號碼 → [類別…]
+// 一個床位只可以有一個病人：同一日所有科、所有類別入面出現多過一次就係重複。回傳 號碼 → [[科, 類別]…]
 function dups(d){
   const m = new Map();
-  for(const [c] of CATS) for(const l of Object.values(d[c])) for(const x of l){ const n = +(x.n === undefined ? x : x.n); m.set(n, [...(m.get(n) || []), c]); }
+  for(const [c] of CATS) for(const [k, l] of Object.entries(d[c])) for(const x of l){ const n = +(x.n === undefined ? x : x.n); m.set(n, [...(m.get(n) || []), [deptOf(k), c]]); }
   for(const [n, l] of m) if(l.length < 2) m.delete(n);
   return m;
 }
 function newWard(){
   let n = S.wards.length + 1; while(S.wards.some(w => w.name === '病房 ' + n)) n++;
-  const w = {id:uid(), name:'病房 ' + n, days:{}, drafts:{},
-    areas:['A','B','C','D'].map((x, i) => ({id:uid(), name:x + ' 區', dept:i < 3 ? 'ORT' : 'MED', from:i*10+1, to:i*10+10}))};
-  S.wards.push(w); S.cur = w.id; S.view = 'in'; S.cat = 'old'; day = today();
+  const w = {id:uid(), name:'病房 ' + n, dept:S.depts.includes('ORT') ? 'ORT' : S.depts[0], days:{}, drafts:{},
+    areas:['A','B','C','D'].map((x, i) => ({id:uid(), name:x + ' 區', from:i*10+1, to:i*10+10}))};
+  S.wards.push(w); S.cur = w.id; S.view = 'in'; S.cat = 'old'; D = null; day = today();
   save(); render(); openSetup('wName');
   try{ if(navigator.storage && navigator.storage.persist && !/Firefox/.test(navigator.userAgent)) navigator.storage.persist().catch(()=>{}); }catch(e){}
 }
@@ -473,37 +534,43 @@ function render(){
   const w = ward(), v = !w ? 'home' : S.view;
   $('home').hidden = v !== 'home'; $('in').hidden = v !== 'in'; $('stat').hidden = v !== 'stat';
   $('top').hidden = $('bar').hidden = !w;
-  $('dayBtn').hidden = v !== 'in';
+  $('dayBtn').hidden = v === 'stat' && S.scope === 'trend'; $('dayBtn').classList.toggle('past', day !== today());
   if(!w){ $('editing').hidden = true; return; }
   $('wardBtn').querySelector('b').textContent = v === 'stat' && S.scope === 'sum' && S.wards.length > 1 ? '全部病房' : w.name;
   app.dataset.cat = S.cat;
   if(v === 'in') renderIn(); else{ $('editing').hidden = true; renderStat(); }
   renderBar();
 }
+const whenHTML = end => `<button class="w-icon" data-step="-1" aria-label="前一日">${ICON.prev}</button>
+  <button class="pick" data-act="cal">${ICON.cal}${day === today() ? '今日 ' : ''}${dayText(day)}</button>
+  <button class="w-icon" data-step="1" aria-label="後一日"${end ? ' disabled' : ''}>${ICON.next}</button>`;
 function renderIn(){
-  const d = today() === day;
-  $('dayBtn').innerHTML = ICON.cal + (d ? '今日' : dayText(day));
-  $('dayBtn').classList.toggle('past', !d);
-  $('dayBtn').setAttribute('aria-label', '日期：' + dayText(day));
+  const one = dept() !== ward().dept;             // 唔係預設科：唔分區，得一格
+  $('date').innerHTML = whenHTML();
+  $('allRow').querySelector('b').textContent = one ? dept() : '全部';
+  $('allRow').querySelector('button').setAttribute('aria-label', (one ? dept() : '全部') + '：輸入號碼');
   renderStrip(); renderTabs();
-  areasEl.innerHTML = areasNow().map(a => `<section class="w-area" data-a="${esc(a.id)}"><div class="w-row">
-    <button class="w-name" aria-label="設定 ${esc(a.name)}"><b>${esc(a.name)}</b><span>${rangeText(a)}</span></button>
-    <button class="w-box" data-box="${esc(a.id)}" aria-label="${esc(a.name)}：輸入號碼"></button></div>
+  areasEl.innerHTML = areasNow().map(a => `<section class="w-area" data-a="${esc(a.id)}">${one ? '' : `<div class="w-row">
+    <div class="w-name"><b>${esc(a.name)}</b><span>${rangeText(a)}</span></div>
+    <button class="w-box" data-box="${esc(a.id)}" aria-label="${esc(a.name)}：輸入號碼"></button></div>`}
     <div class="w-list">${listOf(a.id).map(x => chipHTML(x, a)).join('')}</div></section>`).join('');
   renderBoxes(); markDups();
 }
-// 頂部一行：呢日已確定／改緊；或者提你第二日仲有未確定嘅
+// 第二日仲有未儲存嘅更改（例如未儲存就閂咗 App）：頂部提一提
 function renderStrip(){
-  const w = ward(), r = w.days[day], other = Object.keys(w.drafts).filter(k => k !== day).sort().pop(), el = $('editing'), b = el.querySelector('button');
-  el.hidden = !r && !other;
-  if(r){ el.querySelector('span').textContent = md(day) + (w.drafts[day] ? ' 修改未確定' : ' 已確定'); b.hidden = !w.drafts[day]; b.textContent = '取消修改'; b.onclick = () => { closePad(); delete w.drafts[day]; W = null; save(); render(); }; }
-  else if(other){ el.querySelector('span').textContent = md(other) + ' 未確定'; b.hidden = false; b.textContent = '去睇'; b.onclick = () => setDay(other); }
+  const k = Object.keys(ward().drafts).filter(k => k !== day).sort().pop(), el = $('editing');
+  el.hidden = !k; if(!k) return;
+  el.querySelector('span').textContent = md(k) + ' 未儲存'; el.querySelector('button').textContent = '去睇'; el.querySelector('button').onclick = () => setDay(k);
 }
 const chipHTML = (x, a) => `<button class="w-chip${range(a) && !inside(a, x.n) ? ' off' : ''}" data-k="${esc(x.k)}" data-n="${esc(x.n)}" aria-label="${esc(x.n)}"><span>${esc(x.n)}</span>${ICON.x}</button>`;
 function renderTabs(){
-  const d = data(), m = [...dups(d).values()].flat();
-  $('tabs').innerHTML = CATS.map(([c, n]) => `<button role="tab" data-c="${c}" aria-selected="${c === S.cat}">${n}${size(d, c) ? `<i${m.includes(c) ? ' class="bad" aria-label="有重複"' : ''}>${size(d, c)}</i>` : ''}</button>`).join('');
+  const d = data(), x = dept(), m = [...dups(d).values()].flat(), num = (n, bad) => n ? `<i${bad ? ' class="bad" aria-label="有重複"' : ''}>${n}</i>` : '';
+  $('tabs').innerHTML = CATS.map(([c, n]) => `<button role="tab" data-c="${c}" aria-selected="${c === S.cat}">${n}${num(sizeOf(d, c, x), m.some(y => y[0] === x && y[1] === c))}</button>`).join('');
+  const el = $('depts'), at = el.scrollLeft;
+  el.innerHTML = deptsNow().map(y => `<button data-d="${esc(y)}" aria-pressed="${y === x}">${esc(y)}${num(CATS.reduce((n, [c]) => n + sizeOf(d, c, y), 0), m.some(z => z[0] === y))}</button>`).join('');
+  el.scrollLeft = at;
 }
+function setDept(x){ if(P && P.a !== '*') closePad(); D = x; render(); padInfo(); }
 function markDups(){                               // 重複嘅號碼變紅色底
   const m = dups(data());
   for(const c of areasEl.querySelectorAll('.w-chip')) c.classList.toggle('dup', m.has(+c.dataset.n));
@@ -518,16 +585,24 @@ function renderBoxes(){
 function renderBar(){
   const w = ward();
   if(S.view === 'in'){
-    const n = total(data()), r = w.days[day], same = r && !w.drafts[day];
-    $('bar').innerHTML = `<button class="w-btn" data-act="stat">${ICON.stat}統計</button>
-      <button class="w-btn main" data-act="ok">${same ? ICON.tick + '已確定' : r ? '確定修改' : '確定輸入'}${n ? `<i>${n}</i>` : ''}</button>`;
+    const n = total(data()), i = n ? `<i>${n}</i>` : '';
+    $('bar').innerHTML = `<button class="w-btn" data-act="stat">${ICON.stat}統計</button>` + (w.drafts[day]
+      ? `<div class="w-group"><button class="w-btn" data-act="cancel">取消</button><button class="w-btn main" data-act="ok">儲存${i}</button></div>`
+      : w.days[day] ? `<button class="w-btn" data-act="ok">${ICON.tick}已儲存</button>` : `<button class="w-btn main" data-act="ok" style="opacity:.45">儲存</button>`);
   }else{
     $('bar').innerHTML = `<button class="w-btn" data-act="in">${ICON.pen}輸入</button>
       <div class="w-group"><button class="w-btn${TRIAL ? ' main' : ''}" data-act="copy">複製</button>${TRIAL ? '' : '<button class="w-btn main" data-act="csv">匯出 CSV</button>'}</div>`;
   }
 }
 function counts(){ renderTabs(); renderBar(); renderStrip(); markDups(); }
-function setDay(k){ closePad(); day = k; render(); }
+function setDay(k){ if(k !== day) leave(() => { day = k; render(); }); }
+// 離開輸入緊嗰日之前：有未儲存嘅更改就問；撳旁邊＝留低
+function leave(next){
+  const w = ward(); closePad();
+  if(S.view !== 'in' || !w || !w.drafts[day]) return next();
+  openSheet(`<h2>${md(day)} 有未儲存嘅更改</h2><button class="w-btn main" data-keep="1">儲存</button><button class="w-btn">放棄更改</button>`, b => { if(b.dataset.keep) store(next); else{ cancel(); next(); } });
+}
+function cancel(){ closePad(); delete ward().drafts[day]; W = null; save(); render(); }
 function setCat(c){
   if(c === S.cat) return;
   const dir = CATS.findIndex(x => x[0] === c) > CATS.findIndex(x => x[0] === S.cat) ? 1 : -1;
@@ -550,13 +625,13 @@ function closePad(){
   P = null; pad.classList.remove('open'); app.classList.remove('typing'); areasEl.style.marginBottom = ''; renderBoxes();
 }
 const secOf = a => [...areasEl.children].find(s => s.dataset.a === a);
-const match = v => v === '' ? null : areasNow().find(a => inside(a, v)) || null;
+const match = v => v === '' ? null : dept() !== ward().dept ? areasNow()[0] : areasNow().find(a => inside(a, v)) || null;
 function padInfo(msg, bad){
   if(!P) return;
-  const a = P.a === '*' ? null : areasNow().find(x => x.id === P.a);
-  $('padWho').textContent = CATS.find(x => x[0] === S.cat)[1] + ' · ' + (a ? a.name : '全部');
+  const a = P.a === '*' ? null : areasNow().find(x => x.id === P.a), one = dept() !== ward().dept;
+  $('padWho').textContent = CATS.find(x => x[0] === S.cat)[1] + ' · ' + (a ? a.name : one ? dept() : '全部');
   if(msg === undefined){
-    const m = a ? null : match(P.v);
+    const m = a || one ? null : match(P.v);
     msg = m ? '→ ' + m.name : '';
   }
   $('padMsg').textContent = msg; $('padMsg').classList.toggle('bad', !!bad);
@@ -581,8 +656,8 @@ function padOk(){
   const out = range(a) && !inside(a, v), x = {k:uid(), n:v};
   listOf(a.id).push(x); touch();
   P.v = ''; renderBoxes();
-  const same = dups(data()).get(+v), at = same && (same.find(c => c !== S.cat) || S.cat);
-  padInfo(same ? `${v} 重複：${CATS.find(c => c[0] === at)[1]}已經有` : out ? `${v} 唔喺 ${a.name} ${rangeText(a)}` : `${v} → ${a.name}`, out || same);
+  const same = dups(data()).get(+v), at = same && (same.find(y => y[0] !== dept() || y[1] !== S.cat) || same[0]);
+  padInfo(same ? `${v} 重複：${at[0] === dept() ? '' : at[0] + ' '}${CATS.find(c => c[0] === at[1])[1]}已經有` : out ? `${v} 唔喺 ${a.name} ${rangeText(a)}` : `${v} → ${a.name}`, out || same);
   const sec = secOf(a.id), l = sec.querySelector('.w-list');
   l.insertAdjacentHTML('beforeend', chipHTML(x, a));
   counts();
@@ -730,7 +805,6 @@ areasEl.addEventListener('click', e => {
   const c = e.target.closest('.w-chip');
   if(c){ if(e.detail === 0 && c.dataset.k) tap(c); return; }                      // 鍵盤操作；手指同滑鼠喺 pointerup 處理
   const box = e.target.closest('.w-box'); if(box) return;
-  if(e.target.closest('.w-name')) return openSetup('n-' + e.target.closest('.w-area').dataset.a);
   closePad();
 });
 areasEl.addEventListener('keydown', e => {
@@ -743,38 +817,41 @@ areasEl.addEventListener('keydown', e => {
 });
 document.addEventListener('pointerdown', e => { lastTap = Date.now(); if(!e.target.closest('.w-chip')) disarm(); }, true);
 
-/* ================= 確定輸入 ================= */
-function confirmIn(sure){
-  const w = ward(), d = data(), n = total(d), r = w.days[day];
-  if(r && !w.drafts[day]) return S.scope = 'now', go('stat');
-  if(!n && !r) return toast('未有號碼');
-  if(!n) return ask(`冇晒號碼，刪除 ${md(day)} 嘅紀錄？`, '刪除紀錄', rmDay);
-  const same = dups(d);
-  if(same.size && sure !== true) return openSheet(`<h2>號碼重複：${[...same.keys()].sort((a, b) => a - b).join('、')}</h2><button class="w-btn main" data-fix="1">返去改</button><button class="w-btn">照樣確定</button>`, b => {
-    if(!b.dataset.fix) return confirmIn(true);
-    const l = [...same.values()].flat(); if(!l.includes(S.cat)) setCat(l[0]);
+/* ================= 儲存 ================= */
+function store(done){
+  const w = ward(), d = data(), same = dups(d);
+  if(!w.drafts[day]) return done();
+  if(!total(d)) return ask(`冇晒號碼，刪除 ${md(day)} 嘅紀錄？`, '刪除紀錄', () => { delete w.days[day]; delete w.drafts[day]; W = null; save(); done(); });
+  if(same.size) return openSheet(`<h2>號碼重複：${[...same.keys()].sort((a, b) => a - b).join('、')}</h2><button class="w-btn main">返去改</button>`, () => {
+    const l = [...same.values()].flat(), x = l.find(y => y[0] === dept() && y[1] === S.cat) || l.find(y => y[0] === dept()) || l[0];
+    D = x[0]; S.cat = x[1]; save(); render();
     const c = areasEl.querySelector('.dup'); if(c) reveal(c.closest('.w-area'));
   });
-  const areas = areasNow().map(a => ({...a})), out = blank();
-  for(const [c] of CATS) for(const a of areas) if((d[c][a.id] || []).length) out[c][a.id] = d[c][a.id].map(x => x.n);
-  w.days[day] = {t:Date.now(), areas, d:out}; delete w.drafts[day]; W = null;
-  S.scope = 'now'; go('stat'); toast(`${md(day)} 已確定 ${n} 個號碼`);
+  const out = blank();
+  for(const [c] of CATS) for(const [k, l] of Object.entries(d[c])) if(l.length) out[c][k] = l.map(x => x.n);
+  w.days[day] = {t:Date.now(), dept:w.dept, areas:areasAll().map(a => ({...a})), d:out}; delete w.drafts[day]; W = null;
+  save(); done();
 }
-function rmDay(){ const w = ward(); delete w.days[day]; delete w.drafts[day]; W = null; save(); render(); }
-
+function confirmIn(){
+  const w = ward(), now = () => { S.scope = 'now'; go('stat'); };
+  if(!w.drafts[day]) return w.days[day] ? now() : toast('未有號碼');
+  store(() => { now(); toast(`${md(day)} 已儲存`); });
+}
 /* ================= 統計 ================= */
 const sumOf = r => Object.fromEntries([...CATS.map(([c]) => [c, size(r.d, c)]), ['all', total(r.d)]]);
 const keys = () => Object.keys(ward().days).sort();
 const before = k => keys().filter(x => x < k).pop();               // 上一個有紀錄嘅日子
 const rooms = r => new Map(CATS.flatMap(([c]) => Object.values(r.d[c]).flat().map(n => [+n, c])));
-const nowOf = (w, a) => w.areas.find(x => x.id === a.id) || a;     // 改咗名、改咗科：以前嘅紀錄跟住新嘅
 // 呢日多咗、少咗邊啲房（同上一個有紀錄嘅日子比）
 function diff(k){
   const p = before(k); if(!p) return null;
   const a = rooms(ward().days[p]), b = rooms(ward().days[k]), l = (x, y) => [...x.keys()].filter(n => !y.has(n)).sort((m, n) => m - n);
   return {p, more:l(b, a), less:l(a, b)};
 }
-const rowsOf = (w, r) => r.areas.map(a => ({name:nowOf(w, a).name, dept:nowOf(w, a).dept || '', ...Object.fromEntries(CATS.map(([c]) => [c, r.d[c][a.id] || []]))}));
+// 一份紀錄拆做一行行：預設科每區一行（改咗區域名會跟），跟住其他科一科一行
+const byOrder = l => [...S.depts.filter(x => l.includes(x)), ...l.filter(x => !S.depts.includes(x))];
+const rowsOf = (w, r) => [...r.areas.map(a => [a.id, (w.areas.find(x => x.id === a.id) || a).name, r.dept]), ...byOrder(inData(r.d)).map(x => ['#' + x, x, x])]
+  .map(([k, name, dept]) => ({k, name, dept, ...Object.fromEntries(CATS.map(([c]) => [c, r.d[c][k] || []]))}));
 const fu = x => x.old.length + x.move.length;                       // FU = 舊症 + 轉床
 const add = l => l.reduce((m, n) => m + n, 0);
 const cell = n => `<td${n ? '' : ' class="z"'}>${n}</td>`;
@@ -785,28 +862,22 @@ function renderStat(){
   const b = $('bars'), f = $('form'); if(b) b.scrollLeft = b.scrollWidth;
   if(f) f.classList.toggle('more', f.scrollWidth > f.clientWidth + 1);
 }
-function whenHTML(all){
-  const prev = all.filter(k => k < day).pop(), next = all.find(k => k > day);
-  return `<div id="when"><button class="w-icon" data-day="${prev || ''}" aria-label="上一個紀錄"${prev ? '' : ' disabled'}>${ICON.prev}</button>
-    <button class="pick" data-act="cal">${ICON.cal}${day === today() ? '今日 ' : ''}${dayText(day)}</button>
-    <button class="w-icon" data-day="${next || ''}" aria-label="下一個紀錄"${next ? '' : ' disabled'}>${ICON.next}</button></div>`;
-}
+const dayRow = all => `<div class="w-when">${whenHTML(day >= today() && !all.some(k => k > day))}</div>`;
 const noneHTML = t => `<div class="w-none">${t}<button class="w-btn main" data-act="edit">${ICON.pen}輸入</button></div>`;
-// 分頁一：現在狀態。每區一行舊症跟住轉床，新症喺下一行，次序就係輸入次序
+// 分頁一：現在狀態。每區一行舊症跟住轉床，新症喺下一行，次序就係輸入次序；行尾係總數，跟顏色
 function nowHTML(){
-  const w = ward(), r = w.days[day]; let h = whenHTML(keys());
-  if(!r) return h + noneHTML(w.drafts[day] ? '未確定' : '未有紀錄');
-  const s = sumOf(r), same = dups(r.d), chips = (x, c) => x[c].map(v => `<i class="w-${c}${same.has(+v) ? ' dup' : ''}">${esc(v)}</i>`).join('');
+  const w = ward(), r = w.days[day]; let h = dayRow(keys());
+  if(!r) return h + noneHTML(w.drafts[day] ? '未儲存' : '未有紀錄');
+  const s = sumOf(r), same = dups(r.d), l = rowsOf(w, r), chips = (x, c) => x[c].map(v => `<i class="w-${c}${same.has(+v) ? ' dup' : ''}">${esc(v)}</i>`).join('');
   h += `<div id="sum">${CATS.map(([c, n]) => `<div class="w-${c}"><b>${n}</b><i>${s[c]}</i></div>`).join('')}<div><b>合計</b><i>${s.all}</i></div></div>`;
-  h += rowsOf(w, r).map(x => { const n = fu(x) + x.new.length;
-    return `<section class="w-now${n ? '' : ' nil'}"><h3>${esc(x.name)}<span>${n}</span></h3>${fu(x) ? `<div>${chips(x, 'old')}${chips(x, 'move')}</div>` : ''}${x.new.length ? `<div>${chips(x, 'new')}</div>` : ''}</section>`; }).join('');
-  return h + '<div class="w-acts"><button class="w-btn" data-act="edit">修改</button><button class="w-btn" data-act="rm">刪除</button></div>';
+  return h + l.map(x => { const n = fu(x) + x.new.length, row = (html, c, n) => n ? `<div><p>${html}</p><b class="c-${c}">${n}</b></div>` : '';
+    return `<section class="w-now${n ? '' : ' nil'}"><h3><span>${esc(x.name)}${other(x.k) || l.every(y => !other(y.k)) ? '' : `<small>${esc(x.dept)}</small>`}</span>${!n || (fu(x) && x.new.length) ? `<span class="n">${n}</span>` : ''}</h3>${row(chips(x, 'old') + chips(x, 'move'), 'old', fu(x))}${row(chips(x, 'new'), 'new', x.new.length)}</section>`; }).join('');
 }
 // 分頁二：統計。照病房張紙：橫行係病房，直欄係科，每科分 FU 同 New；同一科有幾個區就列埋每區幾多
+const shownDepts = () => byOrder([...new Set([...S.depts, ...S.wards.flatMap(w => w.days[day] ? [w.days[day].dept, ...inData(w.days[day].d)] : [])])]);
 function form(){
-  const rows = S.wards.map(w => { const r = w.days[day]; return {w, r, l:r ? rowsOf(w, r) : []}; });
-  const used = new Set(rows.flatMap(x => x.r ? x.l.map(a => a.dept) : x.w.areas.map(a => a.dept || '')));
-  const depts = [...DEPTS.filter(d => used.has(d)), ...[...used].filter(d => d && !DEPTS.includes(d)), ...(used.has('') ? [''] : [])];
+  const depts = shownDepts().filter(d => !S.hide.includes(d));
+  const rows = S.wards.map(w => { const r = w.days[day]; return {w, r, l:r ? rowsOf(w, r).filter(a => depts.includes(a.dept)) : []}; });
   for(const x of rows){
     x.by = depts.map(d => { const l = x.l.filter(a => a.dept === d); return l.length ? [l.map(fu), l.map(a => a.new.length)] : null; });
     x.all = add(x.l.map(a => fu(a) + a.new.length));
@@ -814,18 +885,36 @@ function form(){
   const sub = depts.map((d, i) => [0, 1].map(j => add(rows.map(x => x.by[i] ? add(x.by[i][j]) : 0))));
   return {rows, depts, sub, all:add(rows.map(x => x.all))};
 }
+// 顯示邊科、次序
+function colSheet(){
+  const draw = () => {
+    const l = shownDepts(), on = l.filter(d => !S.hide.includes(d));
+    sheet.innerHTML = `<h2>顯示科</h2>${l.map(d => { const i = S.depts.indexOf(d); return `<div class="w-col"><button class="on" data-on="${esc(d)}" aria-pressed="${on.includes(d)}">${ICON.tick}${esc(d)}</button>
+      <button class="w-icon" data-mv="-1" data-d="${esc(d)}" aria-label="${esc(d)} 移前"${i < 1 ? ' disabled' : ''}>${ICON.up}</button><button class="w-icon" data-mv="1" data-d="${esc(d)}" aria-label="${esc(d)} 移後"${i < 0 || i === S.depts.length - 1 ? ' disabled' : ''}>${ICON.down}</button></div>`; }).join('')}<button class="w-btn main" data-ok="1">完成</button>`;
+  };
+  openSheet('', null); draw();
+  sheet.onclick = e => {
+    const b = e.target.closest('button'); if(e.target === sheet || (b && b.dataset.ok)) return sheet.close(); if(!b) return;
+    if(b.dataset.on){
+      const d = b.dataset.on, on = shownDepts().filter(x => !S.hide.includes(x));
+      if(S.hide.includes(d)) S.hide = S.hide.filter(x => x !== d); else if(on.length > 1) S.hide.push(d); else return toast('最少顯示一科');
+    }else{ const i = S.depts.indexOf(b.dataset.d), j = i + +b.dataset.mv; [S.depts[i], S.depts[j]] = [S.depts[j], S.depts[i]]; }
+    save(); draw(); renderStat();
+  };
+}
 const allKeys = () => [...new Set(S.wards.flatMap(w => Object.keys(w.days)))].sort();
 function sumHTML(){
-  const f = form(), h = whenHTML(allKeys()), d = dateOf(day), many = S.wards.length > 1;
-  if(!f.rows.some(x => x.r)) return h + noneHTML(f.rows.some(x => x.w.drafts[day]) ? '未確定' : '未有紀錄');
+  const f = form(), d = dateOf(day), many = S.wards.length > 1, n = shownDepts().length; let h = dayRow(allKeys());
+  if(!f.rows.some(x => x.r)) return h + noneHTML(f.rows.some(x => x.w.drafts[day]) ? '未儲存' : '未有紀錄');
+  h += `<div class="w-tools"><button data-act="cols">${ICON.cols}顯示科<i>${f.depts.length}/${n}</i></button></div>`;
   const sp = (l, c) => `<td${c}>${l.length > 1 ? `<span class="w-sp"><em>${l.join('<br>')}</em><s>/</s>${add(l)}</span>` : l[0]}</td>`;
-  return h + `<div id="form"${f.depts.length > 3 ? ' class="tight"' : ''}><table><thead><tr><th class="date">${d.getDate()}/${d.getMonth()+1}</th>${f.depts.map(x => `<th colspan="2">${x ? esc(x) : '<button data-act="dept">未分科</button>'}</th>`).join('')}<th>TOTAL</th></tr>
+  return h + `<div id="form"${f.depts.length > 3 ? ' class="tight"' : ''}><table><thead><tr><th class="date">${d.getDate()}/${d.getMonth()+1}</th>${f.depts.map(x => `<th colspan="2">${esc(x)}</th>`).join('')}<th>TOTAL</th></tr>
     <tr><th></th>${f.depts.map(() => '<th>FU</th><th class="n">New</th>').join('')}<th></th></tr></thead><tbody>
-    ${f.rows.map(x => `<tr data-w="${esc(x.w.id)}"><td>${esc(x.w.name)}${!x.r && x.w.drafts[day] ? '<small>未確定</small>' : ''}</td>${x.by.map(b => b ? sp(b[0], '') + sp(b[1], ' class="n"') : '<td></td><td class="n"></td>').join('')}<td class="tot">${x.r ? x.all : ''}</td></tr>`).join('')}
+    ${f.rows.map(x => `<tr data-w="${esc(x.w.id)}"><td>${esc(x.w.name)}${!x.r && x.w.drafts[day] ? '<small>未儲存</small>' : ''}</td>${x.by.map(b => b ? sp(b[0], '') + sp(b[1], ' class="n"') : '<td></td><td class="n"></td>').join('')}<td class="tot">${x.r ? x.all : ''}</td></tr>`).join('')}
     <tr class="sub"><td>Subtotal</td>${f.sub.map(([a, b]) => `<td>${a}</td><td class="n">${b}</td>`).join('')}<td class="tot">${f.all}</td></tr>
     <tr><td>FU + New</td>${f.sub.map(([a, b]) => `<td colspan="2">${a + b}</td>`).join('')}<td class="tot">${f.all}</td></tr></tbody></table></div>
     <table class="area"><thead><tr><th>區域</th><th>舊症<wbr>＋轉床</th><th>新症</th><th>總數</th></tr></thead><tbody>
-    ${f.rows.filter(x => x.r).map(x => (many ? `<tr class="grp"><td colspan="4">${esc(x.w.name)}</td></tr>` : '') + x.l.map(a => `<tr><td>${esc(a.name)}${a.dept ? `<small>${esc(a.dept)}</small>` : ''}</td>${cell(fu(a))}${cell(a.new.length)}${cell(fu(a) + a.new.length)}</tr>`).join('')).join('')}
+    ${f.rows.filter(x => x.r).map(x => (many ? `<tr class="grp"><td colspan="4">${esc(x.w.name)}</td></tr>` : '') + x.l.map(a => `<tr><td>${esc(a.name)}${other(a.k) ? '' : `<small>${esc(a.dept)}</small>`}</td>${cell(fu(a))}${cell(a.new.length)}${cell(fu(a) + a.new.length)}</tr>`).join('')).join('')}
     <tr class="sum"><td>合計</td><td>${add(f.sub.map(x => x[0]))}</td><td>${add(f.sub.map(x => x[1]))}</td><td>${f.all}</td></tr></tbody></table>`;
 }
 // 每日變化
@@ -867,11 +956,10 @@ $('stat').addEventListener('click', e => {
   else if(b.dataset.span){ S.span = b.dataset.span; top(); }
   else if(b.matches('tr')){ if(b.dataset.k) day = b.dataset.k; else S.cur = b.dataset.w; S.scope = 'now'; top(); }
   else if(b.dataset.k){ for(const x of $('bars').children) x.classList.toggle('on', x === b); $('read').innerHTML = readHTML(b.dataset.k); $('diff').innerHTML = diffHTML(b.dataset.k); }
-  else if(b.dataset.day) setDay(b.dataset.day);
+  else if(b.dataset.step) setDay(shift(day, +b.dataset.step));
   else if(b.dataset.act === 'cal') calSheet();
-  else if(b.dataset.act === 'dept'){ S.cur = (S.wards.find(w => w.areas.some(a => !a.dept)) || ward()).id; save(); openSetup(); }
+  else if(b.dataset.act === 'cols') colSheet();
   else if(b.dataset.act === 'edit') go('in');
-  else if(b.dataset.act === 'rm') ask(`刪除 ${md(day)} 嘅紀錄？`, '刪除紀錄', rmDay);
 });
 $('stat').addEventListener('pointerover', e => { const b = e.pointerType === 'mouse' && e.target.closest('#bars button[data-k]'); if(b && !b.classList.contains('on')) b.click(); });
 const shown = () => S.scope === 'trend' ? spanKeys() : (S.scope === 'sum' ? S.wards : [ward()]).some(w => w.days[day]) ? [day] : [];
@@ -881,8 +969,8 @@ function asText(){
   if(S.scope === 'trend') return [w.name, '', ...l.map(k => { const s = sumOf(w.days[k]), c = change(k); return `${dayText(k)} 合計 ${s.all}${c === null ? '' : `（${signed(c)}）`}：${CATS.map(([c, n]) => `${n} ${s[c]}`).join('、')}`; })].join('\n');
   if(S.scope === 'sum'){
     const f = form(), part = l => add(l) + (l.length > 1 ? `（${l.join('/')}）` : ''), out = [`${title()} ${dayText(day)}`];
-    for(const x of f.rows) if(x.r) out.push('', `${x.w.name} 總數 ${x.all}`, ...f.depts.flatMap((d, i) => x.by[i] ? [`${d || '未分科'}：FU ${part(x.by[i][0])}、New ${part(x.by[i][1])}`] : []));
-    return out.concat('', ...f.depts.map((d, i) => `${d || '未分科'} ${add(f.sub[i])}（FU ${f.sub[i][0]}、New ${f.sub[i][1]}）`), `總數 ${f.all}`).join('\n');
+    for(const x of f.rows) if(x.r) out.push('', `${x.w.name} 總數 ${x.all}`, ...f.depts.flatMap((d, i) => x.by[i] ? [`${d}：FU ${part(x.by[i][0])}、New ${part(x.by[i][1])}`] : []));
+    return out.concat('', ...f.depts.map((d, i) => `${d} ${add(f.sub[i])}（FU ${f.sub[i][0]}、New ${f.sub[i][1]}）`), `總數 ${f.all}`).join('\n');
   }
   const r = w.days[day], s = sumOf(r), out = [`${w.name} ${dayText(day)}`, `${CATS.map(([c, n]) => `${n} ${s[c]}`).join('、')}、合計 ${s.all}`];
   for(const x of rowsOf(w, r)) if(fu(x) + x.new.length) out.push('', x.name, ...CATS.filter(([c]) => x[c].length).map(([c, n]) => `${n}：${x[c].join('、')}`));
@@ -893,19 +981,19 @@ function asCSV(){
   let rows;
   if(S.scope === 'sum'){
     const f = form();
-    rows = [[day, ...f.depts.flatMap(d => [d || '未分科', '']), 'TOTAL'], ['', ...f.depts.flatMap(() => ['FU', 'New']), ''],
+    rows = [[day, ...f.depts.flatMap(d => [d, '']), 'TOTAL'], ['', ...f.depts.flatMap(() => ['FU', 'New']), ''],
       ...f.rows.map(x => [x.w.name, ...x.by.flatMap(b => b ? b.map(add) : ['', '']), x.r ? x.all : '']),
       ['Subtotal', ...f.sub.flat(), f.all], ['FU + New', ...f.sub.flatMap(b => [add(b), '']), f.all], [], ['病房', '區域', '科', '舊症＋轉床', '新症', '總數'],
-      ...f.rows.flatMap(x => x.l.map(a => [x.w.name, a.name, a.dept, fu(a), a.new.length, fu(a) + a.new.length]))];
+      ...f.rows.flatMap(x => x.l.map(a => [x.w.name, other(a.k) ? '' : a.name, a.dept, fu(a), a.new.length, fu(a) + a.new.length]))];
   }else{
     rows = [['病房', w.name], [], ['日期', ...names, '合計', '變化']];
     for(const k of l){ const s = sumOf(w.days[k]), c = change(k); rows.push([k, ...CATS.map(([c]) => s[c]), s.all, c === null ? '' : c]); }
-    rows.push([], ['日期', '區域', '類別', '次序', '號碼']);
-    for(const k of l) for(const x of rowsOf(w, w.days[k])) for(const [c, n] of CATS) x[c].forEach((v, i) => rows.push([k, x.name, n, i + 1, v]));
+    rows.push([], ['日期', '科', '區域', '類別', '次序', '號碼']);
+    for(const k of l) for(const x of rowsOf(w, w.days[k])) for(const [c, n] of CATS) x[c].forEach((v, i) => rows.push([k, x.dept, other(x.k) ? '' : x.name, n, i + 1, v]));
   }
   return '\uFEFF' + rows.map(r => r.map(q).join(',')).join('\r\n');
 }
-// 揀日期：藍點 = 已確定，黃點 = 未確定
+// 揀日期：藍點 = 已儲存，黃點 = 未儲存
 function calSheet(){
   closePad();
   let m = day.slice(0, 7);
@@ -985,27 +1073,38 @@ function showRanges(skip){
   }
 }
 
-const deptBtn = a => `<button class="dept${a.dept ? '' : ' nil'}" data-act="dept" aria-label="${esc(a.name)} 嘅科：${esc(a.dept || '未揀')}">${esc(a.dept || '揀科')}</button>`;
-function deptSheet(a){
-  const l = [...new Set([...DEPTS, ...S.wards.flatMap(w => w.areas.map(x => x.dept))])].filter(Boolean), here = () => $('n-' + a.id).closest('.w-set').querySelector('.dept');
-  openSheet(`<h2>${esc(a.name)}</h2>${l.map(d => `<button class="w-btn pick" data-d="${esc(d)}" aria-current="${d === a.dept}"><b>${esc(d)}</b>${ICON.tick}</button>`).join('')}<button class="w-btn" data-more="1">${ICON.plus}其他科</button>`, b => {
-    if(!b.dataset.more){ const x = ward().areas.find(y => y.id === a.id); x.dept = b.dataset.d; save(); here().outerHTML = deptBtn(x); return; }
-    here().outerHTML = `<input class="dept" data-f="dept" maxlength="8" autocomplete="off" autocapitalize="characters" aria-label="${esc(a.name)} 嘅科">`;
-    const el = here(); el.focus({preventScroll:true});
-    el.addEventListener('blur', () => { const y = ward() && ward().areas.find(z => z.id === a.id); if(y && el.isConnected) el.outerHTML = deptBtn(y); }, {once:true});
-  });
+const deptHTML = () => `<div class="w-lab">科</div>${S.depts.map(d => { const on = d === ward().dept; return `<div class="w-dept"><button data-act="dflt" data-d="${esc(d)}" aria-pressed="${on}">${esc(d)}<span>${on ? '預設' : '設為預設'}</span></button>
+  <button class="w-icon" data-act="rmDept" data-d="${esc(d)}" aria-label="刪除 ${esc(d)}"${on ? ' hidden' : ''}>${ICON.x}</button></div>`; }).join('')}<button class="w-btn" data-act="addDept" style="width:100%">${ICON.plus}加科</button>`;
+function drawDepts(){ $('deptBox').innerHTML = deptHTML(); }
+function addDept(btn){
+  btn.outerHTML = '<input id="newDept" maxlength="8" autocomplete="off" autocapitalize="characters" aria-label="新科">';
+  const el = $('newDept'); el.focus({preventScroll:true});
+  el.addEventListener('keydown', e => { if(e.key === 'Enter') el.blur(); });
+  el.addEventListener('blur', () => { const v = el.value.trim().replace(/^#+/, ''); if(v && !S.depts.includes(v)){ S.depts.push(v); save(); } else if(v) toast(`已經有 ${v}`); if(el.isConnected) drawDepts(); }, {once:true});
+}
+function setDefault(x){
+  const w = ward(), was = w.dept; if(x === was) return;
+  const days = Object.values(w.days).filter(r => r.dept === was), drafts = Object.values(w.drafts), any = [...days.map(r => r.d), ...drafts].some(d => CATS.some(([c]) => Object.keys(d[c]).some(k => !other(k) && d[c][k].length)));
+  const set = all => {
+    w.dept = x; D = null; W = null;
+    if(all) for(const r of days) r.dept = x;       // 之前入錯科：連已有號碼一齊改名
+    for(const d of drafts) adapt(d, all ? x : was, x, w.areas, w.areas);
+    save(); drawDepts();
+  };
+  if(!any) return set(false);
+  openSheet(`<h2>之前嘅 ${esc(was)} 號碼都改做 ${esc(x)}？</h2><button class="w-btn main" data-all="1">都改做 ${esc(x)}</button><button class="w-btn">保留 ${esc(was)}</button>`, b => set(!!b.dataset.all));
 }
 function renderSetup(){
   const w = ward();
   $('setupBody').innerHTML = `<div><label for="wName">病房名</label><input id="wName" value="${esc(w.name)}" maxlength="20" autocomplete="off"></div>
-    <div class="w-set head"><span>區域</span><span>科</span><span>由</span><span>至</span></div>
+    <div class="w-set head"><span>區域</span><span>由</span><span>至</span></div>
     ${w.areas.map(a => `<div class="w-set" data-a="${esc(a.id)}"><input id="n-${esc(a.id)}" data-f="name" value="${esc(a.name)}" maxlength="12" autocomplete="off" aria-label="區域名">
-      ${deptBtn(a)}
       <input id="f-${esc(a.id)}" class="num" data-f="from" value="${a.from === null ? '' : a.from}" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="${esc(a.name)} 由幾號">
       <input id="t-${esc(a.id)}" class="num" data-f="to" value="${a.to === null ? '' : a.to}" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="${esc(a.name)} 至幾號">
       <button class="w-icon" data-act="rmArea" aria-label="刪除 ${esc(a.name)}"${w.areas.length < 2 ? ' hidden' : ''}>${ICON.x}</button></div>`).join('')}
     <p class="w-warn" id="warn" role="status" hidden></p>
     <button class="w-btn" data-act="addArea">${ICON.plus}加區域</button>
+    <div id="deptBox">${deptHTML()}</div>
     ${TRIAL ? '' : '<div class="w-group"><button class="w-btn" data-act="backup">匯出備份</button><button class="w-btn" data-act="restore">匯入備份</button></div>'}
     <button class="w-btn red" data-act="rmWard">刪除病房</button>
     <p id="ver">由 Bill Chiu 開發 · v${VER}</p>`;
@@ -1019,11 +1118,11 @@ function warn(){
 }
 $('setupBody').addEventListener('input', e => {
   const w = ward(), el = e.target, row = el.closest('.w-set');
+  if(el.id === 'newDept') return;
   if(el.id === 'wName') w.name = el.value.trim() || w.name;
   else if(row){
     const a = w.areas.find(x => x.id === row.dataset.a), f = el.dataset.f;
     if(f === 'name') a.name = el.value.trim() || a.name;
-    else if(f === 'dept') a.dept = el.value.trim() || a.dept;
     else{
       const v = el.value.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/\D/g, '');
       if(v !== el.value) el.value = v;
@@ -1054,12 +1153,18 @@ $('setupBody').addEventListener('click', e => {
   if(act === 'addArea'){
     const top = Math.max(0, ...w.areas.flatMap(a => range(a) || [0])), used = w.areas.map(a => a.name);
     const name = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(x => x + ' 區').find(n => !used.includes(n)) || '新區域';
-    const a = {id:uid(), name, dept:w.areas.length ? w.areas[w.areas.length-1].dept : 'ORT', from:top + 1, to:top + 10}; w.areas.push(a); base = null; save(); renderSetup();
+    const a = {id:uid(), name, from:top + 1, to:top + 10}; w.areas.push(a); base = null; save(); renderSetup();
     const row = $('n-' + a.id); if(!calm.matches) row.parentNode.animate([{transform:'translateY(-14px)', opacity:0}, {transform:'none', opacity:1}], {duration:240, easing:'cubic-bezier(.2,.9,.25,1)'});
-  }else if(act === 'dept') deptSheet(w.areas.find(x => x.id === b.closest('.w-set').dataset.a));
+  }else if(act === 'addDept') addDept(b);
+  else if(act === 'dflt') setDefault(b.dataset.d);
+  else if(act === 'rmDept'){
+    const d = b.dataset.d, u = S.wards.find(x => x.dept === d);
+    if(u) return toast(`${u.name} 預設緊 ${d}`);
+    S.depts = S.depts.filter(x => x !== d); S.hide = S.hide.filter(x => x !== d); save(); drawDepts();
+  }
   else if(act === 'rmArea'){
     const a = w.areas.find(x => x.id === b.closest('.w-set').dataset.a), all = Object.values(w.drafts), n = all.reduce((m, d) => m + CATS.reduce((s, [c]) => s + (d[c][a.id] || []).length, 0), 0);
-    ask(`刪除 ${a.name}？` + (n ? `未確定嘅 ${n} 個號碼都會刪除` : ''), '刪除區域', () => {
+    ask(`刪除 ${a.name}？` + (n ? `未儲存嘅 ${n} 個號碼都會刪除` : ''), '刪除區域', () => {
       w.areas = w.areas.filter(x => x.id !== a.id); base = null; for(const d of all) for(const [c] of CATS) delete d[c][a.id];
       save(); renderSetup();
     });
@@ -1072,9 +1177,9 @@ $('setupBody').addEventListener('click', e => {
 function closeSetup(){
   if(document.activeElement) document.activeElement.blur();
   const w = ward(), was = areasWas; areasWas = base = null;
-  if(w && was && JSON.stringify(was) !== JSON.stringify(w.areas)){         // 範圍改咗：未確定同今日嘅號碼跟新範圍分區；以前日子照舊
+  if(w && was && JSON.stringify(was) !== JSON.stringify(w.areas)){         // 範圍改咗：未儲存同今日嘅號碼跟新範圍分區；以前日子照舊
     for(const d of Object.values(w.drafts)) reroute(d, was, w.areas);
-    const r = w.days[today()]; if(r){ reroute(r.d, r.areas, w.areas); r.areas = copyAreas().concat(rest(r.d, r.areas)); }
+    const r = w.days[today()]; if(r && r.dept === w.dept){ reroute(r.d, r.areas, w.areas); r.areas = copyAreas().concat(rest(r.d, r.areas)); }
     W = null; save();
   }
   $('setup').classList.remove('open'); render();
@@ -1084,7 +1189,7 @@ $('file').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if(!f) return;
   let s = null; try{ s = clean(JSON.parse(await f.text())); }catch(x){}
   if(!s || !s.wards.length) return toast('呢個檔案唔係備份');
-  ask(`用備份取代而家全部資料？備份有 ${s.wards.length} 個病房`, '取代', () => { S = s; W = areasWas = null; day = today(); save(); closeSetup(); toast('已匯入備份'); });
+  ask(`用備份取代而家全部資料？備份有 ${s.wards.length} 個病房`, '取代', () => { S = s; W = D = areasWas = null; day = today(); save(); closeSetup(); toast('已匯入備份'); });
 };
 
 /* ================= 彈出選單 ================= */
@@ -1100,9 +1205,11 @@ function wardSheet(){
   closePad();
   openSheet(`<h2>病房</h2>${S.wards.map(w => `<button class="w-btn pick" data-w="${esc(w.id)}" aria-current="${w.id === S.cur}"><b>${esc(w.name)}</b>${ICON.tick}</button>`).join('')}
     <button class="w-btn main" data-add="1">${ICON.plus}創立病房</button>`, b => {
-    if(b.dataset.add) return newWard();
-    S.cur = b.dataset.w; if(S.view === 'stat' && S.scope === 'sum') S.scope = 'now';
-    save(); render();
+    leave(() => {
+      if(b.dataset.add) return newWard();
+      S.cur = b.dataset.w; D = null; if(S.view === 'stat' && S.scope === 'sum') S.scope = 'now';
+      save(); render();
+    });
   });
 }
 let toastT = 0;
@@ -1112,14 +1219,17 @@ function toast(s){ const t = $('toast'); t.textContent = s; t.classList.add('ope
 $('first').onclick = newWard;
 $('wardBtn').onclick = wardSheet;
 $('gear').onclick = () => openSetup();
-$('dayBtn').onclick = calSheet;
+$('dayBtn').onclick = () => setDay(today());
+$('date').addEventListener('click', e => { const b = e.target.closest('button'); if(b) b.dataset.step ? setDay(shift(day, +b.dataset.step)) : calSheet(); });
+$('depts').addEventListener('click', e => { const b = e.target.closest('button'); if(b) setDept(b.dataset.d); });
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if(b) setCat(b.dataset.c); });
 app.addEventListener('click', e => { const b = e.target.closest('.w-box'); if(b) openPad(b.dataset.box); });
 $('bar').addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b) return;
   const a = b.dataset.act;
-  if(a === 'stat') go(a);
-  else if(a === 'in'){ day = today(); go(a); }                 // 由統計返輸入一定係今日；要改舊日子撳「修改」
+  if(a === 'stat') leave(() => go(a));
+  else if(a === 'in') go(a);                       // 留喺統計揀咗嗰日
+  else if(a === 'cancel') cancel();
   else if(a === 'ok') confirmIn();
   else if(!shown().length) toast('未有紀錄');
   else if(a === 'copy') copyText(asText());
@@ -1164,7 +1274,7 @@ function checkVer(){
 document.addEventListener('visibilitychange', () => {
   if(document.visibilityState !== 'visible') return;
   fixH();
-  if(known !== today()){                           // 隔夜返嚟：「今日」要重新計（WEB-21）；琴日未確定就留喺琴日
+  if(known !== today()){                           // 隔夜返嚟：「今日」要重新計（WEB-21）；琴日未儲存就留喺琴日
     const w = ward(); if(day === known && !(w && w.drafts[day])) day = today();
     known = today(); if(w && !setupOpen() && !P) render();
   }
