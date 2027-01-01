@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <!-- 版本號：上載前一定要改（格式 日期-次數） -->
-<script>window.__HW_VER='2027.01.01-7';</script>
+<script>window.__HW_VER='2027.01.01-8';</script>
 <!-- 畫面出之前就套用顏色，唔會閃 -->
 <script>try{var m=/"theme":"(\w+)"/.exec(localStorage.getItem('hospital-worker.v4')||'');if(m)document.documentElement.dataset.theme=m[1]}catch(e){}</script>
 <style>
@@ -118,9 +118,10 @@ h2,h3{margin:0}
 #areas{padding:0 16px 20px}
 .w-area{padding:12px 0 14px;border-bottom:1px solid var(--line)}
 .w-area:last-child{border-bottom:0}
-.w-name{flex:1;display:flex;align-items:baseline;gap:10px;min-height:48px;padding:10px 0;text-align:left}
-.w-name b{font-size:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.w-name span{flex:none;color:var(--dim);font:600 17px/1 var(--num)}
+.w-name{flex:1;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;min-width:0;min-height:48px;padding:10px 0;text-align:left}
+.w-name b{max-width:100%;font-size:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.w-name span{color:var(--dim);font:600 17px/1.3 var(--num)}
+.w-name .w-nb,.w-nb{white-space:nowrap}
 .w-list{position:relative;display:flex;flex-wrap:wrap;gap:10px}
 .w-list:not(:empty){padding-top:10px}
 
@@ -196,7 +197,7 @@ tr.sum>*{border-bottom:0;border-top:2px solid var(--ink);font-weight:800}
 .w-now div{display:grid;grid-template-columns:1fr auto;gap:12px;margin-top:10px}
 .w-now p{display:flex;flex-wrap:wrap;gap:7px;margin:0}
 .w-now div b{min-width:30px;text-align:right;font:700 28px/42px var(--num);font-variant-numeric:tabular-nums} .w-now b.c-old{color:var(--old-t)} .w-now b.c-new{color:var(--new-t)}
-.w-now small{margin-left:8px;color:var(--dim);font-size:15px}
+.w-now small{margin-left:8px;color:var(--dim);font-size:15px} .w-now .w-rg{font:600 17px/1.35 var(--num)}
 .w-now i{display:grid;place-items:center;min-width:46px;height:42px;padding:0 8px;border-radius:10px;color:var(--on);font:700 21px/1 var(--num);font-variant-numeric:tabular-nums}
 .w-now i.dup{background:var(--del);color:#fff}
 
@@ -294,14 +295,18 @@ table.days tbody tr{cursor:pointer} table.days tbody tr:active{background:var(--
 /* 設定 */
 #setup{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--bg);transform:translateX(102%);visibility:hidden;transition:transform .3s var(--snap),visibility 0s .3s}
 #setup.open{transform:none;visibility:visible;transition:transform .3s var(--snap)}
-#setup header{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--st) + 6px) 12px 8px 18px}
-#setup h2{font-size:22px}
+#setup header{display:flex;align-items:center;gap:6px;padding:calc(var(--st) + 6px) 12px 8px}
+#setup h2{flex:1;padding-left:6px;font-size:22px;white-space:nowrap}
+#setup header .w-icon:disabled{opacity:.25}
 #setupBody{padding:8px 16px calc(var(--sb) + 40px)}
 #setupBody label,.w-lab{display:block;margin:0 0 6px;font-weight:700}
 #profs .w-lab{margin-block:0 10px;font-size:17px}
 #setupBody input,#profs input{width:100%;height:50px;padding:0 12px;border:0;border-radius:12px;background:var(--deep);color:var(--ink);font-family:inherit;font-size:19px;font-weight:600}
 #setupBody input.num{transition:background-color .5s;padding:0 4px;text-align:center;font-family:var(--num);font-size:21px}
-.w-set{display:grid;grid-template-columns:minmax(0,1fr) 66px 66px 40px;gap:8px;align-items:center;margin-bottom:8px}
+.w-zone{display:grid;grid-template-columns:minmax(0,1fr) 62px 62px 38px 38px;gap:6px;align-items:center;margin-bottom:12px}
+.w-zone .w-icon{width:38px;height:50px}
+.w-zone>input{grid-area:1/1} .w-add{grid-area:1/4}
+.w-set{display:contents} .w-set [data-f=from]{grid-column:2} .w-set [data-f=to]{grid-column:3} .w-set .w-icon{grid-column:5}
 #setupBody input.moved{background:var(--moved);transition-duration:0s}
 #deptBox,.w-sec{margin-top:30px}
 .w-ths{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -314,8 +319,8 @@ table.days tbody tr{cursor:pointer} table.days tbody tr:active{background:var(--
 .w-dept span{padding:7px 11px;border-radius:9px;color:var(--dim);font-size:15px;box-shadow:inset 0 0 0 1.5px var(--line)}
 .w-dept [aria-pressed=true] span{background:var(--plate);color:var(--pin);box-shadow:none}
 .w-dept .w-icon{width:40px;height:50px}
-.w-set.head{margin:26px 0 6px;font-weight:700}
-.w-set.head span:nth-child(n+2){text-align:center}
+.w-zone.head{margin:26px 0 6px;font-weight:700}
+.w-zone.head span:nth-child(n+2){text-align:center}
 .w-warn{margin:0 0 12px;color:var(--warn);font-weight:600}
 #setupBody>.w-btn{width:100%;margin-top:12px} #setupBody>.w-btn.red{margin-top:36px}
 #setupBody .w-group .w-btn{flex:1;padding:0 10px}
@@ -357,8 +362,8 @@ dialog .w-btn.main{background:var(--plate)} dialog .w-btn.red{background:var(--d
   #setupBody>.w-btn{display:flex}
 }
 @media(max-height:700px){.typing #editing,.typing #date,.typing #depts{display:none}}
-@media(max-width:380px){#form th,#form td{padding-inline:2px} #setupBody .w-set input[data-f=name]{padding:0 8px}}
-@media(max-width:350px){#profs h2{gap:10px;font-size:28px} #tabs button,#scope button{font-size:15px} #sum div{padding-inline:12px 4px} #setupBody .w-group .w-btn{font-size:16px} .w-set{grid-template-columns:minmax(0,1fr) 58px 58px 36px;gap:6px} .w-set .w-icon{width:36px} #depts{gap:0} #depts button{min-width:60px;padding:0 6px;gap:4px;font-size:15px} #form td:not(:first-child){min-width:30px;font-size:18px} #dayBtn{padding:0 10px} #bar{gap:8px} #bar .w-btn{padding:0 12px;gap:6px} #bar .w-group{gap:8px} th{padding-left:0;font-size:13px}}
+@media(max-width:380px){#form th,#form td{padding-inline:2px} #setupBody input[data-f=name]{padding:0 8px} #setup header .w-btn{padding:0 13px}}
+@media(max-width:350px){#profs h2{gap:10px;font-size:28px} #tabs button,#scope button{font-size:15px} #sum div{padding-inline:12px 4px} #setupBody .w-group .w-btn{font-size:16px} .w-zone{grid-template-columns:minmax(0,1fr) 52px 52px 34px 34px;gap:5px} .w-zone .w-icon{width:34px} #setup header{gap:2px;padding-inline:10px} #setup h2{padding-left:4px;font-size:18px} #setup header .w-icon{width:38px} #depts{gap:0} #depts button{min-width:60px;padding:0 6px;gap:4px;font-size:15px} #form td:not(:first-child){min-width:30px;font-size:18px} #dayBtn{padding:0 10px} #bar{gap:8px} #bar .w-btn{padding:0 12px;gap:6px} #bar .w-group{gap:8px} th{padding-left:0;font-size:13px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,dialog::backdrop{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -409,7 +414,7 @@ dialog .w-btn.main{background:var(--plate)} dialog .w-btn.red{background:var(--d
   </section>
 
   <section id="setup">
-    <header><h2></h2><button id="setupOk" class="w-btn main">完成</button></header>
+    <header><button id="setupNo" class="w-btn">取消</button><h2></h2><button id="undo" class="w-icon" aria-label="上一步"></button><button id="redo" class="w-icon" aria-label="下一步"></button><button id="setupOk" class="w-btn main">完成</button></header>
     <div id="setupBody" class="w-scroll"></div>
   </section>
 
@@ -422,7 +427,7 @@ dialog .w-btn.main{background:var(--plate)} dialog .w-btn.red{background:var(--d
 'use strict';
 (()=>{
 const VER = window.__HW_VER, TRIAL = !!window.__HW_TRIAL;
-const KEY = 'hospital-worker.v4', OLD = ['hospital-worker.v3', 'hospital-worker.v2', 'hospital-worker.v1'];      // 舊存檔只讀唔改
+const KEY = 'hospital-worker.v5', OLD = ['hospital-worker.v4', 'hospital-worker.v3', 'hospital-worker.v2', 'hospital-worker.v1'];      // 舊存檔只讀唔改
 const CATS = [['old','舊症'],['move','轉床'],['new','新症']];
 const DEPTS = ['ORT','MED','EMW','IACC'];              // 第一次用嘅科；之後喺設定加減
 const SCOPES = [['now','現在狀態'],['sum','統計'],['trend','每日變化']];
@@ -444,6 +449,8 @@ const ICON = {
   pen:'<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM13 8l3 3"/></svg>',
   swap:'<svg viewBox="0 0 24 24"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>',
   set:'<svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>',
+  undo:'<svg viewBox="0 0 24 24"><path d="M9 4L4 9l5 5M4 9h10a5.5 5.5 0 0 1 0 11h-4"/></svg>',
+  redo:'<svg viewBox="0 0 24 24"><path d="M15 4l5 5-5 5M20 9H10a5.5 5.5 0 0 0 0 11h4"/></svg>',
   prev:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
   cal:'<svg viewBox="0 0 24 24"><path d="M4 9h16M8 3v4M16 3v4M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>',
   up:'<svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg>',
@@ -466,7 +473,8 @@ const signed = n => n > 0 ? '+' + n : n < 0 ? '−' + -n : '冇變';
    S.profiles 配置（每間醫院或者每份工一個）：{id, name, cur, depts, hide, wards}；S.at 而家用緊邊個
    S.wards、S.cur、S.depts、S.hide 直接指去而家嗰個配置（睇 attach）
    depts 科嘅次序（輸入同統計都跟）、hide 統計唔顯示嘅科
-   病房 {id, name, dept:預設科, areas:[{id,name,from,to}], days:{日期:{t, dept, areas, d}}, drafts:{日期:d}}
+   病房 {id, name, dept:預設科, areas:[{id,name,rs:[[由,至]…]}], days:{日期:{t, dept, areas, d}}, drafts:{日期:d}}
+   rs 係區域嘅房號範圍，可以有幾段（1–5、10–14、20）；was 係病房設定開咗但未撳「完成」之前嘅區域
    每日一張表：days 係已儲存，drafts 係未儲存；d = {類別:{格:[號碼]}}，次序就係輸入次序
    格：預設科用區域 id（有號碼範圍）；其他科全部病床都可能有，唔分區，一科一格 '#MED' */
 let day = today(), known = day;                   // 而家睇緊／輸入緊邊日，開 App 一定係今日
@@ -487,16 +495,17 @@ function clean(s){
   const pick = (v, l) => l.some(x => x[0] === v) ? v : l[0][0];
   const profiles = (Array.isArray(s.profiles) ? s.profiles : [{...s, id:'p1', name:'配置 1'}]).map(cleanProf).filter(Boolean);
   if(!profiles.length) return null;
-  return attach({v:4, theme:s.theme === 'plum' ? 'black' : pick(s.theme, THEMES), at:profiles.some(p => p.id === s.at) ? s.at : profiles[0].id, cat:pick(s.cat, CATS), view:s.view === 'stat' ? 'stat' : 'in', scope:pick(s.scope, SCOPES), span:pick(s.span, SPANS), profiles});
+  return attach({v:5, theme:s.theme === 'plum' ? 'black' : pick(s.theme, THEMES), at:profiles.some(p => p.id === s.at) ? s.at : profiles[0].id, cat:pick(s.cat, CATS), view:s.view === 'stat' ? 'stat' : 'in', scope:pick(s.scope, SCOPES), span:pick(s.span, SPANS), profiles});
 }
 function cleanProf(s){
   if(!s || !Array.isArray(s.wards)) return null;
   const num = v => v === null || v === undefined || v === '' || !Number.isFinite(+v) ? null : Math.abs(Math.trunc(+v));
-  const areas = l => (Array.isArray(l) ? l : []).map(a => { let f = num(a.from), t = num(a.to); if(f !== null && t !== null && f > t) [f, t] = [t, f]; return {id:String(a.id), name:String(a.name), from:f, to:t}; });
+  const areas = l => (Array.isArray(l) ? l : []).map(a => ({id:String(a.id), name:String(a.name), rs:(Array.isArray(a.rs) ? a.rs : [[a.from, a.to]])      // 第五版之前：一個區得一段
+    .map(x => [num([].concat(x)[0]), num([].concat(x)[1])]).filter(([f, t]) => f !== null && t !== null).map(([f, t]) => f > t ? [t, f] : [f, t])}));
   const text = l => [...new Set((Array.isArray(l) ? l : []).map(x => String(x).trim()).filter(Boolean))], found = [];
   const edit = d => pour(d, x => ({k:String(x.k), n:String(x.n)}));
   const wards = s.wards.map(w => {
-    const o = {id:String(w.id), name:String(w.name), dept:String(w.dept || ''), areas:areas(w.areas), days:{}, drafts:{}};
+    const o = {id:String(w.id), name:String(w.name), dept:String(w.dept || ''), areas:areas(w.areas), days:{}, drafts:{}}; if(w.was) o.was = areas(w.was);
     for(const [k, r] of Object.entries(w.days || {})) if(/^\d{4}-\d\d-\d\d$/.test(k)) o.days[k] = {t:+r.t || 0, dept:String(r.dept || ''), areas:areas(r.areas), d:pour(r.d, String)};
     for(const [k, d] of Object.entries(w.drafts || {})) if(/^\d{4}-\d\d-\d\d$/.test(k)) o.drafts[k] = edit(d);
     for(const r of (Array.isArray(w.recs) ? w.recs : []).slice().sort((a, b) => a.t - b.t)){
@@ -530,11 +539,14 @@ function save(){
 const ward = () => S.wards.find(w => w.id === S.cur);
 function size(d, c){ return Object.values(d[c]).reduce((n, l) => n + l.length, 0); }
 function total(d){ return CATS.reduce((n, [c]) => n + size(d, c), 0); }
-const range = a => a.from === null || a.to === null ? null : [a.from, a.to];
-const inside = (a, n) => { const r = range(a); return !!r && +n >= r[0] && +n <= r[1]; };
-const rangeText = a => { const r = range(a); return r ? r[0] + '–' + r[1] : ''; };
+const copyAreas = w => w.areas.map(a => ({...a, rs:a.rs.map(x => [...x])}));
+const inside = (a, n) => a.rs.some(([f, t]) => +n >= f && +n <= t);
+// 畫面顯示嘅範圍：由細到大，駁到一齊嘅合埋，得一間房就淨係寫嗰個號碼
+const spans = a => a.rs.map(x => [...x]).sort((x, y) => x[0] - y[0]).reduce((l, [f, t]) => { const p = l[l.length - 1]; if(p && f <= p[1] + 1) p[1] = Math.max(p[1], t); else l.push([f, t]); return l; }, []).map(([f, t]) => f === t ? String(f) : f + '–' + t);
+const rangeText = a => spans(a).join('、');
+const rangeHTML = a => spans(a).map(x => `<span class="w-nb">${x}</span>`).join('、');
 const has = (d, a) => CATS.some(([c]) => (d[c][a.id] || []).length);
-const rest = (d, old) => old.filter(a => !ward().areas.some(b => b.id === a.id) && has(d, a));   // 已經刪咗但仲有號碼嘅區域
+const rest = (d, old, w = ward()) => old.filter(a => !w.areas.some(b => b.id === a.id) && has(d, a));   // 已經刪咗但仲有號碼嘅區域
 
 // 科
 let D = null;                                     // 輸入緊邊科；null = 呢個病房嘅預設科
@@ -585,7 +597,7 @@ function changed(){
 }
 const listOf = aid => data()[S.cat][aid] || (data()[S.cat][aid] = []);
 const areasAll = () => { const w = ward(), r = w.days[day]; return w.areas.concat(r ? rest(data(), r.areas) : []); };
-const areasNow = () => { const x = dept(); return x === ward().dept ? areasAll() : [{id:'#' + x, name:x, from:null, to:null}]; };
+const areasNow = () => { const x = dept(); return x === ward().dept ? areasAll() : [{id:'#' + x, name:x, rs:[]}]; };
 // 區域範圍改咗：本來啱區嘅號碼，跟新範圍搬去新區
 function reroute(d, was, now){
   for(const [c] of CATS) for(const a of was){
@@ -606,11 +618,12 @@ function dups(d){
   return m;
 }
 function newWard(){
+  const born = {cur:S.cur, view:S.view, cat:S.cat};      // 取消創立就返去呢度
   let n = S.wards.length + 1; while(S.wards.some(w => w.name === '病房 ' + n)) n++;
   const w = {id:uid(), name:'病房 ' + n, dept:S.depts.includes('ORT') ? 'ORT' : S.depts[0], days:{}, drafts:{},
-    areas:['A','B','C','D'].map((x, i) => ({id:uid(), name:x + ' 區', from:i*10+1, to:i*10+10}))};
+    areas:['A','B','C','D'].map((x, i) => ({id:uid(), name:x + ' 區', rs:[[i*10+1, i*10+10]]}))};
   S.wards.push(w); S.cur = w.id; S.view = 'in'; S.cat = 'old'; D = null; day = today();
-  save(); render(); openSetup('wName');
+  save(); render(); openSetup('wName', born);
   try{ if(navigator.storage && navigator.storage.persist && !/Firefox/.test(navigator.userAgent)) navigator.storage.persist().catch(()=>{}); }catch(e){}
 }
 
@@ -642,7 +655,7 @@ function renderIn(){
   $('allRow').querySelector('button').setAttribute('aria-label', (one ? dept() : '全部') + '：輸入號碼');
   renderStrip(); renderTabs();
   areasEl.innerHTML = areasNow().map(a => `<section class="w-area" data-a="${esc(a.id)}">${one ? '' : `<div class="w-row">
-    <div class="w-name"><b>${esc(a.name)}</b><span>${rangeText(a)}</span></div>
+    <div class="w-name"><b>${esc(a.name)}</b><span>${rangeHTML(a)}</span></div>
     <button class="w-box" data-box="${esc(a.id)}" aria-label="${esc(a.name)}：輸入號碼"></button></div>`}
     <div class="w-list">${listOf(a.id).map(x => chipHTML(x, a)).join('')}</div></section>`).join('');
   renderBoxes(); markDups();
@@ -653,7 +666,7 @@ function renderStrip(){
   el.hidden = !k; if(!k) return;
   el.querySelector('span').textContent = md(k) + ' 未儲存'; el.querySelector('button').textContent = '去睇'; el.querySelector('button').onclick = () => setDay(k);
 }
-const chipHTML = (x, a) => `<button class="w-chip${range(a) && !inside(a, x.n) ? ' off' : ''}" data-k="${esc(x.k)}" data-n="${esc(x.n)}" aria-label="${esc(x.n)}"><span>${esc(x.n)}</span>${ICON.x}</button>`;
+const chipHTML = (x, a) => `<button class="w-chip${a.rs.length && !inside(a, x.n) ? ' off' : ''}" data-k="${esc(x.k)}" data-n="${esc(x.n)}" aria-label="${esc(x.n)}"><span>${esc(x.n)}</span>${ICON.x}</button>`;
 function renderTabs(){
   const d = data(), x = dept(), m = [...dups(d).values()].flat(), num = (n, bad) => n ? `<i${bad ? ' class="bad" aria-label="有重複"' : ''}>${n}</i>` : '';
   $('tabs').innerHTML = CATS.map(([c, n]) => `<button role="tab" data-c="${c}" aria-selected="${c === S.cat}">${n}${num(sizeOf(d, c, x), m.some(y => y[0] === x && y[1] === c))}</button>`).join('');
@@ -710,7 +723,7 @@ function renderProfs(){
   $('profs').innerHTML = `<header><h2>${LOGO}病房資料庫</h2><button class="w-icon w-set0" aria-label="設定">${ICON.set}</button></header><h3 class="w-lab">配置</h3>${S.profiles.map(p => `<div class="w-prof" data-p="${esc(p.id)}"><button class="go" aria-current="${p.id === S.at}"><b>${esc(p.name)}</b><span>${p.wards.length ? p.wards.map(w => esc(w.name)).join('、') : '未有病房'}</span></button>
     <button class="w-icon" data-act="edit" aria-label="改 ${esc(p.name)}">${ICON.pen}</button></div>`).join('')}<button class="w-btn" data-act="new">${ICON.plus}新配置</button>`;
 }
-function useProf(id){ S.at = id; picking = false; D = W = areasWas = null; day = today(); try{ sessionStorage.setItem(PICKED, 1); }catch(e){} save(); render(); }
+function useProf(id){ S.at = id; picking = false; D = W = null; day = today(); try{ sessionStorage.setItem(PICKED, 1); }catch(e){} save(); render(); }
 function pickProf(){ leave(() => { picking = true; render(); $('profs').scrollTop = 0; }); }
 // 手機鍵盤會遮住下半個畫面：將輸入格捲上去
 function raise(el, box){ box.style.paddingBottom = '55vh'; const y = el.getBoundingClientRect().top; if(y > innerHeight * .35) box.scrollTop += y - innerHeight * .25; }
@@ -782,7 +795,7 @@ function padOk(){
     if(!calm.matches) box.animate([0,-9,8,-6,4,0].map(x => ({transform:`translateX(${x}px)`})), {duration:320});
     return;
   }
-  const out = range(a) && !inside(a, v), x = {k:uid(), n:v};
+  const out = a.rs.length && !inside(a, v), x = {k:uid(), n:v};
   listOf(a.id).push(x); touch();
   P.v = ''; renderBoxes();
   const same = dups(data()).get(+v), at = same && (same.find(y => y[0] !== dept() || y[1] !== S.cat) || same[0]);
@@ -958,7 +971,7 @@ function store(done){
   });
   const out = blank();
   for(const [c] of CATS) for(const [k, l] of Object.entries(d[c])) if(l.length) out[c][k] = l.map(x => x.n);
-  w.days[day] = {t:Date.now(), dept:w.dept, areas:areasAll().map(a => ({...a})), d:out}; delete w.drafts[day]; W = null;
+  w.days[day] = {t:Date.now(), dept:w.dept, areas:copyAreas({areas:areasAll()}), d:out}; delete w.drafts[day]; W = null;
   save(); done();
 }
 function confirmIn(){
@@ -979,8 +992,8 @@ function diff(k){
 }
 // 一份紀錄拆做一行行：預設科每區一行（改咗區域名會跟），跟住其他科一科一行
 const byOrder = l => [...S.depts.filter(x => l.includes(x)), ...l.filter(x => !S.depts.includes(x))];
-const rowsOf = (w, r) => [...r.areas.map(a => [a.id, (w.areas.find(x => x.id === a.id) || a).name, r.dept]), ...byOrder(inData(r.d)).map(x => ['#' + x, x, x])]
-  .map(([k, name, dept]) => ({k, name, dept, ...Object.fromEntries(CATS.map(([c]) => [c, r.d[c][k] || []]))}));
+const rowsOf = (w, r) => [...r.areas.map(a => [a.id, (w.areas.find(x => x.id === a.id) || a).name, r.dept, a.rs]), ...byOrder(inData(r.d)).map(x => ['#' + x, x, x, []])]
+  .map(([k, name, dept, rs]) => ({k, name, dept, rs, ...Object.fromEntries(CATS.map(([c]) => [c, r.d[c][k] || []]))}));
 const fu = x => x.old.length + x.move.length;                       // FU = 舊症 + 轉床
 const add = l => l.reduce((m, n) => m + n, 0);
 const cell = n => `<td${n ? '' : ' class="z"'}>${n}</td>`;
@@ -1000,7 +1013,7 @@ function nowHTML(){
   const s = sumOf(r), same = dups(r.d), l = rowsOf(w, r), chips = (x, c) => x[c].map(v => `<i class="w-${c}${same.has(+v) ? ' dup' : ''}">${esc(v)}</i>`).join('');
   h += `<div id="sum">${CATS.map(([c, n]) => `<div class="w-${c}"><b>${n}</b><i>${s[c]}</i></div>`).join('')}<div><b>合計</b><i>${s.all}</i></div></div>`;
   return h + l.map(x => { const n = fu(x) + x.new.length, row = (html, c, n) => n ? `<div><p>${html}</p><b class="c-${c}">${n}</b></div>` : '';
-    return `<section class="w-now${n ? '' : ' nil'}"><h3><span>${esc(x.name)}${other(x.k) || l.every(y => !other(y.k)) ? '' : `<small>${esc(x.dept)}</small>`}</span>${!n || (fu(x) && x.new.length) ? `<span class="n">${n}</span>` : ''}</h3>${row(chips(x, 'old') + chips(x, 'move'), 'old', fu(x))}${row(chips(x, 'new'), 'new', x.new.length)}</section>`; }).join('');
+    return `<section class="w-now${n ? '' : ' nil'}"><h3><span>${esc(x.name)}${x.rs.length ? `<small class="w-rg">(${rangeHTML(x)})</small>` : ''}${other(x.k) || l.every(y => !other(y.k)) ? '' : `<small>${esc(x.dept)}</small>`}</span>${!n || (fu(x) && x.new.length) ? `<span class="n">${n}</span>` : ''}</h3>${row(chips(x, 'old') + chips(x, 'move'), 'old', fu(x))}${row(chips(x, 'new'), 'new', x.new.length)}</section>`; }).join('');
 }
 // 分頁二：統計。照病房張紙：橫行係病房，直欄係科，每科分 FU 同 New；同一科有幾個區就列埋每區幾多
 const shownDepts = () => byOrder([...new Set([...S.depts, ...S.wards.flatMap(w => w.days[day] ? [w.days[day].dept, ...inData(w.days[day].d)] : [])])]);
@@ -1160,50 +1173,102 @@ async function give(name, type, text, title){     // 檔名用英文，iPhone �
 
 /* ================= 設定 ================= */
 const setupOpen = () => $('setup').classList.contains('open');
-const copyAreas = () => ward().areas.map(a => ({...a}));
-let areasWas = null, base = null;                 // 開設定之前／撳入輸入格之前嘅區域
+// 病房設定：改嘅嘢即刻有效，撳「取消」就返去 log[0]
+// lines 每行範圍 [{k, a:區域 id, from, to}]，未打好嘅行都喺度；log 每一步嘅樣，at 而家第幾步；born 有嘢＝啱啱創立嘅病房
+let E = null, base = null;                         // base：撳入輸入格之前嘅範圍
 // 同一塊面板，兩種內容：「病房設定」（病房右上角）同「設定」（主頁右上角：顏色、全部資料）
 function showSetup(name, draw){
   closePad(); draw(); $('setup').querySelector('h2').textContent = name; $('setup').setAttribute('aria-label', name);
+  for(const k of ['setupNo', 'undo', 'redo']) $(k).hidden = !E;
   $('setup').classList.add('open'); $('setupBody').scrollTop = 0;
 }
-function openSetup(focus){
-  areasWas = copyAreas(); showSetup('病房設定', renderSetup);
+function openSetup(focus, born){
+  const w = ward(); w.was = copyAreas(w);
+  E = {lines:w.areas.flatMap(a => (a.rs.length ? a.rs : [[null, null]]).map(([from, to]) => ({k:uid(), a:a.id, from, to}))), log:[], at:0, born};
+  E.log.push(snap()); showSetup('病房設定', renderSetup); steps();
   const el = focus && $(focus); if(el) setTimeout(() => { el.focus({preventScroll:true}); el.select(); }, calm.matches ? 0 : 310);
 }
-// 房號唔重複：改一個區嘅「由」或者「至」，其他區跟住郁。永遠由改之前嗰份（was）計，唔由打到一半嘅數字計。
+// 上一步、下一步：每改完一樣就記低成個病房設定嘅樣（科嘅設定、未儲存嘅號碼都計，因為刪區域同轉預設科會改到）
+const snap = () => { const w = ward(); return JSON.stringify([w.name, w.dept, w.areas, E.lines, w.drafts, S.depts, S.hide, Object.entries(w.days).map(([k, r]) => [k, r.dept])]); };
+function restore(t){
+  const w = ward(); let by;
+  [w.name, w.dept, w.areas, E.lines, w.drafts, S.depts, S.hide, by] = JSON.parse(t);
+  for(const [k, d] of by) w.days[k].dept = d;
+  base = W = D = null;
+}
+function steps(){ const dirty = snap() !== E.log[E.at]; $('undo').disabled = !E.at && !dirty; $('redo').disabled = dirty || E.at === E.log.length - 1; }
+function step(){ if(!E) return; const t = snap(); if(t !== E.log[E.at]) E.log.splice(++E.at, Infinity, t); steps(); }
+const blurIn = () => { if(document.activeElement && document.activeElement.matches('input')) document.activeElement.blur(); };      // iPhone 撳掣唔會自己離開輸入格
+function goStep(n){
+  blurIn(); step(); if(!E.log[E.at + n]) return;
+  const box = $('setupBody'), vals = () => new Map([...box.querySelectorAll('input')].map(x => [x.id, x.value])), was = vals(), depts = $('deptBox').innerHTML, top = box.scrollTop;
+  restore(E.log[E.at += n]); save(); renderSetup(); box.scrollTop = top; steps();
+  const hit = [...box.querySelectorAll('input')].filter(x => was.get(x.id) !== x.value); hit.forEach(flash);
+  const el = hit[0] || (depts !== $('deptBox').innerHTML && $('deptBox')); if(!el) return;      // 改咗嗰度唔喺畫面就捲過去
+  const a = el.getBoundingClientRect(), b = box.getBoundingClientRect(); if(a.top < b.top || Math.min(a.bottom, a.top + 120) > b.bottom) box.scrollTop += a.top - b.top - b.height * .3;
+}
+const range = x => x.from === null || x.to === null ? null : [x.from, x.to];
+const setLines = l => { E.lines = l.map(x => ({...x})); for(const a of ward().areas) a.rs = E.lines.filter(x => x.a === a.id && range(x)).map(range); };
+// 房號唔重複：改一行嘅「由」或者「至」，其他行跟住郁。永遠由改之前嗰份（was）計，唔由打到一半嘅數字計。
 // 「至」細過「由」就回 null
-function fit(was, id, f, v){
-  const l = was.map(a => ({...a})), a = l.find(x => x.id === id), o = was.find(x => x.id === id), others = l.filter(x => x !== a && range(x));
+function fit(was, k, f, v){
+  let l = was.map(x => ({...x}));
+  const a = l.find(x => x.k === k), o = was.find(x => x.k === k), had = !!range(o), late = [];
+  const others = () => l.filter(x => x !== a && range(x)), kin = x => l.some(y => y !== x && y.a === x.a && range(y)), cut = x => { l = l.filter(y => y !== x); };
+  const over = x => x.from >= a.from && x.to <= a.to;
   a[f] = v;
   if(!range(a)) return l;
-  const had = !!range(o), len = had ? o.to - o.from : 9;
-  // 改「由」去到第二個位置：成個區搬過去，房間數目不變
-  const block = f === 'from' && (a.to < a.from || others.some(x => x.from >= a.from && x.to <= a.to));
-  if(block) a.to = a.from + len;
+  // 有區域分開幾行，或者呢行係新加：其他行淨係讓返嗰幾間房出嚟，唔會成排推後
+  const loose = !had || was.some(x => range(x) && was.some(y => y !== x && y.a === x.a && range(y)));
+  // 改「由」去到第二個位置：成行搬過去，房間數目不變
+  const block = had && f === 'from' && (a.to < a.from || others().some(x => x.a !== a.a && others().filter(y => y.a === x.a).every(over)));
+  if(block) a.to = a.from + o.to - o.from;
   if(a.to < a.from) return null;
-  // 緊接住嘅下一個區跟住接落去：10 改 15，下一個 11 變 16
-  if(had) for(let p = a, pw = o, nx; p.to !== pw.to && (nx = others.find(x => !x.moved && x.from === pw.to + 1)); ){
-    const old = {from:nx.from, to:nx.to};
-    nx.from = p.to + 1; nx.moved = true;
-    if(block || nx.to < nx.from) nx.to = nx.from + old.to - old.from;
-    p = nx; pw = old;
+  // 緊接住嘅下一行跟住接落去：10 改 15，下一個 11 變 16
+  if(had && !(block && loose)) for(let p = a, end = o.to, nx; p.to !== end && (nx = others().find(x => !x.moved && x.from === end + 1)); ){
+    const {from, to} = nx; nx.moved = true;
+    if(!block && to <= a.to && (kin(nx) || loose)){ if(kin(nx)) cut(nx); else late.push(nx); end = to; continue; }
+    nx.from = p.to + 1;
+    if(block || nx.to < nx.from) nx.to = nx.from + to - from;
+    p = nx; end = to;
   }
-  // 仲有重疊嘅：前面嗰個縮短，後面嗰啲推後
-  for(const x of others) if(x.from < a.from && x.to >= a.from) x.to = a.from - 1;
+  // 仲有重疊嘅：前面嗰行縮短（中間俾人攞走就分開兩行），成行俾人攞晒就刪走（嗰區得一行就搬去最後），後面嗰啲推後
+  for(const x of others()) if(x.from < a.from && x.to >= a.from){
+    if(x.to > a.to) l.splice(l.indexOf(x) + 1, 0, {k:uid(), a:x.a, from:a.to + 1, to:x.to});
+    x.to = a.from - 1;
+  }
   let end = a.to;
-  for(const x of others.filter(x => x.from >= a.from).sort((m, n) => m.from - n.from)){
+  for(const x of others().filter(x => x.from >= a.from && !late.includes(x)).sort((m, n) => m.from - n.from)){
+    if(!x.moved && over(x) && kin(x)){ cut(x); continue; }
+    if(!x.moved && over(x) && loose){ late.push(x); continue; }
     if(x.from <= end){ const n = x.to - x.from; x.from = end + 1; if(x.to < x.from) x.to = x.from + n; }
     end = Math.max(end, x.to);
   }
+  for(const x of late){ const n = x.to - x.from; x.from = Math.max(...l.filter(y => y !== x && range(y)).map(y => y.to)) + 1; x.to = x.from + n; }
   for(const x of l) delete x.moved;
   return l;
 }
-function showRanges(skip){
-  for(const a of ward().areas) for(const [p, f] of [['f-', 'from'], ['t-', 'to']]){
-    const el = $(p + a.id), v = a[f] === null ? '' : String(a[f]);
-    if(!el || el === skip || el.value === v) continue;
-    el.value = v; el.classList.add('moved'); setTimeout(() => el.classList.remove('moved'), 350);
+const flash = el => { el.classList.add('moved'); setTimeout(() => el.classList.remove('moved'), 350); };
+// 畫返每行範圍：淨係加、減、改有變嘅，打緊字嗰格（skip）唔郁，唔係鍵盤會收埋
+function drawLines(skip, quiet){
+  const many = ward().areas.length > 1;
+  for(const z of $('setupBody').querySelectorAll('.w-zone[data-a]')){
+    const l = E.lines.filter(x => x.a === z.dataset.a), rows = new Map([...z.querySelectorAll('.w-set')].map(x => [x.dataset.k, x])), name = z.querySelector('input').value;
+    for(const [k, x] of rows) if(!l.some(y => y.k === k)) x.remove();
+    l.forEach((x, i) => {
+      let row = rows.get(x.k); const isNew = !row;
+      if(isNew){
+        row = document.createElement('div'); row.className = 'w-set'; row.dataset.a = x.a; row.dataset.k = x.k; rows.set(x.k, row);
+        row.innerHTML = [['f-', 'from', '由'], ['t-', 'to', '至']].map(([p, f, n]) => `<input id="${p}${x.k}" class="num" data-f="${f}" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="${esc(name)} ${n}幾號">`).join('') + `<button class="w-icon" data-act="rmLine" aria-label="刪除">${ICON.x}</button>`;
+        (i ? rows.get(l[i - 1].k) : z.querySelector('.w-add')).after(row);
+      }
+      for(const el of row.querySelectorAll('input')){
+        const v = x[el.dataset.f] === null ? '' : String(x[el.dataset.f]);
+        if(el === skip || (!isNew && el.value === v)) continue;
+        el.value = v; if(!quiet) flash(el);
+      }
+      row.querySelector('button').hidden = !many && l.length < 2;
+    });
   }
 }
 
@@ -1214,7 +1279,7 @@ function addDept(btn){
   btn.outerHTML = '<input id="newDept" maxlength="8" autocomplete="off" autocapitalize="characters" aria-label="新科">';
   const el = $('newDept'); el.focus({preventScroll:true}); raise(el, $('setupBody'));
   el.addEventListener('keydown', e => { if(e.key === 'Enter') el.blur(); });
-  el.addEventListener('blur', () => { const v = el.value.trim().replace(/^#+/, ''); if(v && !S.depts.includes(v)){ S.depts.push(v); save(); } else if(v) toast(`已經有 ${v}`); if(el.isConnected) drawDepts(); }, {once:true});
+  el.addEventListener('blur', () => { const v = el.value.trim().replace(/^#+/, ''); if(v && !S.depts.includes(v)){ S.depts.push(v); save(); } else if(v) toast(`已經有 ${v}`); if(el.isConnected) drawDepts(); step(); }, {once:true});
 }
 function setDefault(x){
   const w = ward(), was = w.dept; if(x === was) return;
@@ -1223,7 +1288,7 @@ function setDefault(x){
     w.dept = x; D = null; W = null;
     if(all) for(const r of days) r.dept = x;       // 之前入錯科：連已有號碼一齊改名
     for(const d of drafts) adapt(d, all ? x : was, x, w.areas, w.areas);
-    save(); drawDepts();
+    save(); drawDepts(); step();
   };
   if(!any) return set(false);
   openSheet(`<h2>之前嘅 ${esc(was)} 號碼都改做 ${esc(x)}？</h2><button class="w-btn main" data-all="1">都改做 ${esc(x)}</button><button class="w-btn">保留 ${esc(was)}</button>`, b => set(!!b.dataset.all));
@@ -1231,16 +1296,14 @@ function setDefault(x){
 function renderSetup(){
   const w = ward(); $('setupBody').style.paddingBottom = '';
   $('setupBody').innerHTML = `<div><label for="wName">病房名</label><input id="wName" value="${esc(w.name)}" maxlength="20" autocomplete="off"></div>
-    <div class="w-set head"><span>區域</span><span>由</span><span>至</span></div>
-    ${w.areas.map(a => `<div class="w-set" data-a="${esc(a.id)}"><input id="n-${esc(a.id)}" data-f="name" value="${esc(a.name)}" maxlength="12" autocomplete="off" aria-label="區域名">
-      <input id="f-${esc(a.id)}" class="num" data-f="from" value="${a.from === null ? '' : a.from}" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="${esc(a.name)} 由幾號">
-      <input id="t-${esc(a.id)}" class="num" data-f="to" value="${a.to === null ? '' : a.to}" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="${esc(a.name)} 至幾號">
-      <button class="w-icon" data-act="rmArea" aria-label="刪除 ${esc(a.name)}"${w.areas.length < 2 ? ' hidden' : ''}>${ICON.x}</button></div>`).join('')}
+    <div class="w-zone head"><span>區域</span><span>由</span><span>至</span></div>
+    ${w.areas.map(a => `<div class="w-zone" data-a="${esc(a.id)}"><input id="n-${esc(a.id)}" data-f="name" value="${esc(a.name)}" maxlength="12" autocomplete="off" aria-label="區域名">
+      <button class="w-icon w-add" data-act="addLine" aria-label="${esc(a.name)} 加一行範圍">${ICON.plus}</button></div>`).join('')}
     <p class="w-warn" id="warn" role="status" hidden></p>
     <button class="w-btn" data-act="addArea">${ICON.plus}加區域</button>
     <div id="deptBox">${deptHTML()}</div>
     <button class="w-btn red" data-act="rmWard">刪除 ${esc(w.name)}</button>`;
-  warn();
+  drawLines(null, true); warn();
 }
 function renderApp(){
   $('setupBody').style.paddingBottom = '';
@@ -1252,37 +1315,37 @@ function paint(){                                  // 套用顏色
   document.documentElement.dataset.theme = S.theme;
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
 }
-function warn(){
-  const l = ward().areas, bad = [];
-  l.forEach((a, i) => l.slice(i + 1).forEach(b => { const x = range(a), y = range(b); if(x && y && x[0] <= y[1] && y[0] <= x[1]){
-    const lo = Math.max(x[0], y[0]), hi = Math.min(x[1], y[1]); bad.push(`${a.name}同${b.name}重疊：${lo === hi ? lo : lo + '–' + hi}，會入 ${a.name}`); } }));
+function warn(){                                  // 新改嘅唔會重疊；舊資料先會有
+  const l = E.lines.filter(range), bad = [], of = x => ward().areas.find(a => a.id === x.a).name;
+  l.forEach((x, i) => l.slice(i + 1).forEach(y => { if(x.from <= y.to && y.from <= x.to){
+    const lo = Math.max(x.from, y.from), hi = Math.min(x.to, y.to); bad.push(`${of(x)}同${of(y)}重疊：${lo === hi ? lo : lo + '–' + hi}，會入 ${of(x)}`); } }));
   $('warn').hidden = !bad.length; $('warn').textContent = bad.join('；');
 }
 $('setupBody').addEventListener('input', e => {
-  const w = ward(), el = e.target, row = el.closest('.w-set');
-  if(el.id === 'newDept') return;
+  const w = ward(), el = e.target, f = el.dataset.f;
+  if(!E || el.id === 'newDept') return;
   if(el.id === 'wName'){ w.name = el.value.trim() || w.name; $('setupBody').querySelector('[data-act=rmWard]').textContent = '刪除 ' + w.name; }
-  else if(row){
-    const a = w.areas.find(x => x.id === row.dataset.a), f = el.dataset.f;
-    if(f === 'name') a.name = el.value.trim() || a.name;
-    else{
-      const v = el.value.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/\D/g, '');
-      if(v !== el.value) el.value = v;
-      if(!base) base = copyAreas();
-      w.areas = (fit(base, a.id, f, v === '' ? null : +v) || base).map(x => ({...x}));
-      showRanges(el);
-    }
-    warn();
+  else if(f === 'name'){ const a = w.areas.find(x => x.id === el.closest('.w-zone').dataset.a); a.name = el.value.trim() || a.name; }
+  else if(f){
+    const v = el.value.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/\D/g, '');
+    if(v !== el.value) el.value = v;
+    if(!base) base = E.lines;
+    setLines(fit(base, el.closest('.w-set').dataset.k, f, v === '' ? null : +v) || base); drawLines(el); warn();
   }
-  save();
+  save(); steps();
 });
 let fresh = null;                                  // 撳入數字格就全選；即刻選，唔用計時器（手快打咗字先選會食字）
-$('setupBody').addEventListener('focusin', e => { if(e.target.matches('input.num')){ base = copyAreas(); fresh = e.target; e.target.select(); } });
+$('setupBody').addEventListener('focusin', e => { if(e.target.matches('input.num')){ base = E.lines; fresh = e.target; e.target.select(); } });
 $('setupBody').addEventListener('click', e => { if(e.target === fresh) e.target.select(); fresh = null; });
 $('setupBody').addEventListener('change', e => {
-  const el = e.target; if(!el.matches('input.num') || !base) return;
-  if(el.value !== '' && !fit(base, el.closest('.w-set').dataset.a, el.dataset.f, +el.value)) toast('「至」要大過「由」');
-  showRanges(); base = null; save();
+  const el = e.target; if(!E) return;
+  if(el.matches('input.num') && base){
+    const k = el.closest('.w-set').dataset.k, f = el.dataset.f, g = f === 'from' ? 'to' : 'from', x = E.lines.find(y => y.k === k);
+    if(el.value !== '' && !fit(base, k, f, +el.value)) toast('「至」唔可以細過「由」');
+    else if(x[f] !== null && x[g] === null) setLines(fit(E.lines, k, g, x[f]));      // 得一間房：打一格就得，20 即係 20 至 20
+    drawLines(); warn(); base = null;
+  }
+  save(); step();
 });
 $('setupBody').addEventListener('keydown', e => {
   if(e.key !== 'Enter' || !e.target.matches('input')) return;
@@ -1291,11 +1354,22 @@ $('setupBody').addEventListener('keydown', e => {
 });
 $('setupBody').addEventListener('click', e => {
   const b = e.target.closest('button'), w = ward(); if(!b) return;
-  const act = b.dataset.act;
-  if(act === 'addArea'){
-    const top = Math.max(0, ...w.areas.flatMap(a => range(a) || [0])), used = w.areas.map(a => a.name);
+  const act = b.dataset.act, zone = b.closest('.w-zone'), area = zone && w.areas.find(x => x.id === zone.dataset.a);
+  blurIn();
+  if(act === 'addLine'){                           // 已經有一行未打就用返嗰行
+    let x = E.lines.find(y => y.a === area.id && y.from === null && y.to === null);
+    if(!x){ x = {k:uid(), a:area.id, from:null, to:null}; const l = [...E.lines]; l.splice(l.map(y => y.a).lastIndexOf(area.id) + 1, 0, x); setLines(l); drawLines(); save(); step(); }
+    const el = $('f-' + x.k); el.focus({preventScroll:true}); raise(el, $('setupBody'));
+  }else if(act === 'rmLine'){
+    const k = b.closest('.w-set').dataset.k, mine = E.lines.filter(x => x.a === area.id), x = mine.find(y => y.k === k), many = w.areas.length > 1;
+    const drop = () => { setLines(E.lines.filter(y => y.k !== k)); drawLines(); warn(); save(); step(); };
+    if(mine.length < 2) rmArea(area);
+    else if(x !== mine[0] || !many) drop();
+    else openSheet(`<h2>${esc(area.name)}</h2><button class="w-btn" data-l="1">刪除${range(x) ? ' ' + spans({rs:[range(x)]})[0] : '呢行'}</button><button class="w-btn red">刪除 ${esc(area.name)}</button>`, y => y.dataset.l ? drop() : rmArea(area));
+  }else if(act === 'addArea'){
+    const top = Math.max(0, ...E.lines.filter(range).map(x => x.to)), used = w.areas.map(a => a.name);
     const name = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(x => x + ' 區').find(n => !used.includes(n)) || '新區域';
-    const a = {id:uid(), name, from:top + 1, to:top + 10}; w.areas.push(a); base = null; save(); renderSetup();
+    const a = {id:uid(), name, rs:[]}; w.areas.push(a); setLines([...E.lines, {k:uid(), a:a.id, from:top + 1, to:top + 10}]); save(); renderSetup(); step();
     const row = $('n-' + a.id); if(!calm.matches) row.parentNode.animate([{transform:'translateY(-14px)', opacity:0}, {transform:'none', opacity:1}], {duration:240, easing:'cubic-bezier(.2,.9,.25,1)'});
   }else if(act === 'addDept') addDept(b);
   else if(act === 'dflt') setDefault(b.dataset.d);
@@ -1303,36 +1377,42 @@ $('setupBody').addEventListener('click', e => {
   else if(act === 'rmDept'){
     const d = b.dataset.d, u = S.wards.find(x => x.dept === d);
     if(u) return toast(`${u.name} 預設緊 ${d}`);
-    S.depts = S.depts.filter(x => x !== d); S.hide = S.hide.filter(x => x !== d); save(); drawDepts();
+    S.depts = S.depts.filter(x => x !== d); S.hide = S.hide.filter(x => x !== d); save(); drawDepts(); step();
   }
-  else if(act === 'rmArea'){
-    const a = w.areas.find(x => x.id === b.closest('.w-set').dataset.a), all = Object.values(w.drafts), n = all.reduce((m, d) => m + CATS.reduce((s, [c]) => s + (d[c][a.id] || []).length, 0), 0);
-    ask(`刪除 ${a.name}？` + (n ? `未儲存嘅 ${n} 個號碼都會刪除` : ''), '刪除區域', () => {
-      w.areas = w.areas.filter(x => x.id !== a.id); base = null; for(const d of all) for(const [c] of CATS) delete d[c][a.id];
-      save(); renderSetup();
-    });
-  }else if(act === 'rmWard') ask(`刪除 ${w.name}？${keys().length ? keys().length + ' 日紀錄都會刪除' : ''}`, '刪除病房', () => {
-    S.wards = S.wards.filter(x => x !== w); S.cur = S.wards[0] ? S.wards[0].id : null; S.view = 'in'; areasWas = null; save(); closeSetup();
+  else if(act === 'rmWard') ask(`刪除 ${w.name}？${keys().length ? keys().length + ' 日紀錄都會刪除' : ''}`, '刪除病房', () => {
+    S.wards = S.wards.filter(x => x !== w); S.cur = S.wards[0] ? S.wards[0].id : null; S.view = 'in'; save(); shutSetup();
   });
   else if(act === 'backup') give(`ward-backup-${today()}.json`, 'application/json', JSON.stringify(S), '病房資料庫全部資料');
   else if(act === 'restore') $('file').click();
 });
-function closeSetup(){
-  if(document.activeElement) document.activeElement.blur();
-  const w = ward(), was = areasWas; areasWas = base = null;
-  if(w && was && JSON.stringify(was) !== JSON.stringify(w.areas)){         // 範圍改咗：未儲存同今日嘅號碼跟新範圍分區；以前日子照舊
-    for(const d of Object.values(w.drafts)) reroute(d, was, w.areas);
-    const r = w.days[today()]; if(r && r.dept === w.dept){ reroute(r.d, r.areas, w.areas); r.areas = copyAreas().concat(rest(r.d, r.areas)); }
-    W = null; save();
-  }
-  $('setup').classList.remove('open'); render();
+function rmArea(a){
+  const w = ward(), all = Object.values(w.drafts), n = all.reduce((m, d) => m + CATS.reduce((s, [c]) => s + (d[c][a.id] || []).length, 0), 0);
+  ask(`刪除 ${a.name}？` + (n ? `未儲存嘅 ${n} 個號碼都會刪除` : ''), '刪除區域', () => {
+    w.areas = w.areas.filter(x => x.id !== a.id); setLines(E.lines.filter(x => x.a !== a.id)); for(const d of all) for(const [c] of CATS) delete d[c][a.id];
+    const top = $('setupBody').scrollTop; save(); renderSetup(); $('setupBody').scrollTop = top; step();
+  });
 }
-$('setupOk').onclick = closeSetup;
+// 範圍改咗：未儲存同今日嘅號碼跟新範圍分區；以前日子照舊
+function settle(w){
+  const was = w.was; delete w.was;
+  if(!was || JSON.stringify(was) === JSON.stringify(w.areas)) return;
+  for(const d of Object.values(w.drafts)) reroute(d, was, w.areas);
+  const r = w.days[today()]; if(r && r.dept === w.dept){ reroute(r.d, r.areas, w.areas); r.areas = copyAreas(w).concat(rest(r.d, r.areas, w)); }
+}
+function shutSetup(){ E = base = W = null; $('setup').classList.remove('open'); render(); }
+$('undo').innerHTML = ICON.undo; $('redo').innerHTML = ICON.redo;
+$('undo').onclick = () => goStep(-1); $('redo').onclick = () => goStep(1);
+$('setupOk').onclick = () => { blurIn(); if(E){ settle(ward()); save(); } shutSetup(); };
+$('setupNo').onclick = () => {                     // 返去未開病房設定之前；啱啱創立嘅病房就唔要
+  blurIn(); const w = ward(), born = E.born; restore(E.log[0]); delete w.was;
+  if(born){ S.wards = S.wards.filter(x => x !== w); Object.assign(S, born); }
+  save(); shutSetup();
+};
 $('file').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if(!f) return;
   let s = null; try{ s = clean(JSON.parse(await f.text())); }catch(x){}
   if(!s || !s.profiles.some(p => p.wards.length)) return toast('呢個檔案唔係病房資料');
-  const put = () => { S = s; W = D = areasWas = null; day = today(); picking = S.profiles.length > 1; save(); paint(); closeSetup(); toast('已匯入全部資料'); };
+  const put = () => { S = s; D = null; day = today(); picking = S.profiles.length > 1; save(); paint(); shutSetup(); toast('已匯入全部資料'); };
   if(!S.profiles.some(p => p.wards.length)) return put();
   const line = (n, l) => `<p><b>${n}</b>${l.length} 個配置、${countOf(l)}</p>`;
   openSheet(`<h2>取代而家全部資料？</h2>${line('匯入', s.profiles)}${line('而家', S.profiles)}<button class="w-btn red" data-y="1">取代</button><button class="w-btn">取消</button>`, b => { if(b.dataset.y) put(); });
@@ -1435,6 +1515,7 @@ document.addEventListener('visibilitychange', () => {
 });
 if(!TRIAL && 'serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
+for(const p of S.profiles) p.wards.forEach(settle);      // 上次未撳「完成」就閂咗 App：改咗嘅範圍照計
 fixH(); paint(); render();
 setTimeout(checkVer, 1500); setInterval(() => { if(document.visibilityState === 'visible') checkVer(); }, 60000);
 })();
