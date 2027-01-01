@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <!-- 版本號：上載前一定要改（格式 日期-次數） -->
-<script>window.__HW_VER='2027.01.01-8';</script>
+<script>window.__HW_VER='2027.01.01-9';</script>
 <!-- 畫面出之前就套用顏色，唔會閃 -->
 <script>try{var m=/"theme":"(\w+)"/.exec(localStorage.getItem('hospital-worker.v4')||'');if(m)document.documentElement.dataset.theme=m[1]}catch(e){}</script>
 <style>
@@ -24,19 +24,19 @@
   --bg:#0f3b40; --deep:#0a2b2f; --raise:#1b5157; --line:rgba(255,255,255,.15); --ink:#f3f8f5; --dim:#b3d0ce;
   --plate:#f5f8f3; --pin:#0a2b2f; --off:#c9dcd6; --on:#0a2b2f; --paper:#f5f8f3; --rule:#7d9694; --strip:#0f3b40;
   --old:#76c9f8; --move:#fcdd61; --new:#6cb636; --old-t:#76c9f8; --move-t:#fcdd61; --new-t:#6cb636;
-  --del:#d93a3f; --bad:#ff9d9d; --warn:#ffc2a8; --hit:#3b7c82; --moved:#2c7a80; --glow:rgba(255,255,255,.1); --shade:rgba(0,0,0,.35);
+  --del:#d93a3f; --bad:#ff9d9d; --warn:#ffc2a8; --hit:#3b7c82; --moved:#2c7a80; --glow:rgba(255,255,255,.1); --shade:rgba(0,0,0,.35); --gray:#9fa9a9; --rim:#dfe6e4;
 }
 [data-theme=white]{
   --bg:#fcfdfc; --deep:#eaf0ee; --raise:#dbe5e2; --line:rgba(15,59,64,.17); --ink:#0f2f33; --dim:#456265;
   --plate:#0f4a50; --pin:#fff; --off:#55787c; --on:#0a2b2f; --paper:#fff; --rule:#8fa5a3; --strip:#0f3b40;
   --old:#69c1f5; --move:#fbd03c; --new:#67ae32; --old-t:#0a69a1; --move-t:#7f5b00; --new-t:#38690f;
-  --del:#d2343a; --bad:#b3202a; --warn:#9a3b12; --hit:#b3c6c1; --moved:#a8dccf; --glow:rgba(15,59,64,.08); --shade:rgba(15,59,64,.2);
+  --del:#d2343a; --bad:#b3202a; --warn:#9a3b12; --hit:#b3c6c1; --moved:#a8dccf; --glow:rgba(15,59,64,.08); --shade:rgba(15,59,64,.2); --gray:#ccd1d1; --rim:transparent;
 }
 [data-theme=black]{
   --bg:#17191b; --deep:#0a0b0c; --raise:#2f3337; --line:rgba(255,255,255,.18); --ink:#f6f7f8; --dim:#c3c9ce;
   --plate:#fafbfb; --pin:#101214; --off:#d0d6da; --on:#101214; --paper:#fafbfb; --rule:#8a9196; --strip:#17191b;
   --old:#76c9f8; --move:#fcdd61; --new:#6cb636; --old-t:#76c9f8; --move-t:#fcdd61; --new-t:#6cb636;
-  --del:#d93a3f; --bad:#ff9d9d; --warn:#ffc2a8; --hit:#565d63; --moved:#4d555b; --glow:rgba(255,255,255,.1); --shade:rgba(0,0,0,.5);
+  --del:#d93a3f; --bad:#ff9d9d; --warn:#ffc2a8; --hit:#565d63; --moved:#4d555b; --glow:rgba(255,255,255,.1); --shade:rgba(0,0,0,.5); --gray:#9da2a6; --rim:#e2e5e7;
 }
 :root{
   --ac:var(--old); --act:var(--old-t);
@@ -149,6 +149,9 @@ h2,h3{margin:0}
 .w-btn.main{background:var(--plate);color:var(--pin)}
 .w-btn.main i{display:grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border-radius:9px;background:var(--pin);color:var(--plate);font:700 17px/1 var(--num)}
 .w-btn.red{background:var(--del);color:#fff}
+.w-btn[aria-pressed=true]{background:var(--plate);color:var(--pin)}
+#bar .w-btn:disabled,#bar .w-icon:disabled{opacity:.3}
+#bar.w-past{gap:6px} .w-past .w-group{gap:6px} .w-past .w-btn{padding:0 14px} #bar.w-past .w-icon{width:42px;height:52px;background:var(--raise)}
 .w-group{display:flex;gap:10px}
 
 /* 數字鍵盤 */
@@ -200,6 +203,16 @@ tr.sum>*{border-bottom:0;border-top:2px solid var(--ink);font-weight:800}
 .w-now small{margin-left:8px;color:var(--dim);font-size:15px} .w-now .w-rg{font:600 17px/1.35 var(--num)}
 .w-now i{display:grid;place-items:center;min-width:46px;height:42px;padding:0 8px;border-radius:10px;color:var(--on);font:700 21px/1 var(--num);font-variant-numeric:tabular-nums}
 .w-now i.dup{background:var(--del);color:#fff}
+/* 歷史：冇郁嘅灰色；加咗嘅有色、黑框、綠色＋；減咗嘅灰色、黑色虛線框、紅色− */
+#hist{display:flex;justify-content:center;gap:12px;padding:2px 0 12px;font:700 18px/1.2 var(--num)} #hist span{color:var(--dim)}
+#stat.w-past #sum div{padding-inline:12px 2px;animation:none} #stat.w-past #sum i{display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;min-height:38px;font-size:32px}
+#sum u{font:700 15px/1.2 var(--num);text-decoration:none}
+.w-past .w-now p{gap:14px 13px;padding-top:6px} .w-past .w-now div b{line-height:54px}
+.w-now i.w-same,.w-now i.w-cut{background:var(--gray)}
+.w-now i.w-plus,.w-now i.w-cut{position:relative;border:2.5px solid #000;box-shadow:0 0 0 1.5px var(--rim)}
+.w-now i.w-cut{border-style:dashed}
+.w-plus::before,.w-cut::before{content:"";position:absolute;left:-11px;top:-11px;width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 2px var(--bg);background:linear-gradient(#fff 0 0) center/10px 2.6px no-repeat,linear-gradient(#fff 0 0) center/2.6px 10px no-repeat,#16803a}
+.w-cut::before{background:linear-gradient(#fff 0 0) center/10px 2.6px no-repeat,#d2343a}
 
 /* 統計表：照病房張紙嘅樣 */
 #form{margin:8px 8px 0;overflow:auto hidden;overscroll-behavior-x:contain;border-radius:12px;background:var(--paper);color:var(--on)}
@@ -303,10 +316,15 @@ table.days tbody tr{cursor:pointer} table.days tbody tr:active{background:var(--
 #profs .w-lab{margin-block:0 10px;font-size:17px}
 #setupBody input,#profs input{width:100%;height:50px;padding:0 12px;border:0;border-radius:12px;background:var(--deep);color:var(--ink);font-family:inherit;font-size:19px;font-weight:600}
 #setupBody input.num{transition:background-color .5s;padding:0 4px;text-align:center;font-family:var(--num);font-size:21px}
-.w-zone{display:grid;grid-template-columns:minmax(0,1fr) 62px 62px 38px 38px;gap:6px;align-items:center;margin-bottom:12px}
-.w-zone .w-icon{width:38px;height:50px}
-.w-zone>input{grid-area:1/1} .w-add{grid-area:1/4}
-.w-set{display:contents} .w-set [data-f=from]{grid-column:2} .w-set [data-f=to]{grid-column:3} .w-set .w-icon{grid-column:5}
+.w-zone{display:grid;grid-template-columns:26px minmax(0,1fr) 58px 58px 36px 36px;gap:5px;align-items:center;margin-bottom:12px}
+.w-zone .w-icon{width:36px;height:50px}
+.w-zone>input{grid-area:1/2} .w-add{grid-area:1/5}
+.w-set{display:contents} .w-set [data-f=from]{grid-column:3} .w-set [data-f=to]{grid-column:4} .w-set .w-icon{grid-column:6}
+/* 撳住 ≡ 拉動改次序；touch-action 唔好俾畫面跟住捲 */
+.w-grip{grid-area:1/1;justify-self:end;display:grid;place-items:center;width:42px;height:50px;color:var(--dim);touch-action:none;cursor:grab}
+.w-grip svg{width:22px}
+.w-lift{position:relative;z-index:5;border-radius:14px;background:var(--raise);box-shadow:0 0 0 5px var(--raise),0 16px 30px 5px var(--shade);cursor:grabbing}
+.w-prof.w-lift{background:none;box-shadow:none} .w-lift .go{box-shadow:0 16px 30px var(--shade)}
 #setupBody input.moved{background:var(--moved);transition-duration:0s}
 #deptBox,.w-sec{margin-top:30px}
 .w-ths{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -314,13 +332,13 @@ table.days tbody tr{cursor:pointer} table.days tbody tr:active{background:var(--
 .w-ths [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink)}
 .w-ths span{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:7px;padding:12px;border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
 .w-ths i{height:20px;border-radius:6px}
-.w-dept{display:grid;grid-template-columns:1fr 40px;gap:8px;margin-bottom:8px}
-.w-dept>button:first-child{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:0 8px 0 12px;border-radius:12px;background:var(--deep);font-weight:700;font-size:19px}
+.w-dept{display:grid;grid-template-columns:26px minmax(0,1fr) 36px;gap:5px;align-items:center;margin-bottom:8px}
+.w-dept [data-act=dflt]{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:0 8px 0 12px;border-radius:12px;background:var(--deep);font-weight:700;font-size:19px}
 .w-dept span{padding:7px 11px;border-radius:9px;color:var(--dim);font-size:15px;box-shadow:inset 0 0 0 1.5px var(--line)}
 .w-dept [aria-pressed=true] span{background:var(--plate);color:var(--pin);box-shadow:none}
-.w-dept .w-icon{width:40px;height:50px}
+.w-dept .w-icon{width:36px;height:50px}
 .w-zone.head{margin:26px 0 6px;font-weight:700}
-.w-zone.head span:nth-child(n+2){text-align:center}
+.w-zone.head span{text-align:center} .w-zone.head span:first-child{grid-column:2;text-align:left}
 .w-warn{margin:0 0 12px;color:var(--warn);font-weight:600}
 #setupBody>.w-btn{width:100%;margin-top:12px} #setupBody>.w-btn.red{margin-top:36px}
 #setupBody .w-group .w-btn{flex:1;padding:0 10px}
@@ -362,8 +380,8 @@ dialog .w-btn.main{background:var(--plate)} dialog .w-btn.red{background:var(--d
   #setupBody>.w-btn{display:flex}
 }
 @media(max-height:700px){.typing #editing,.typing #date,.typing #depts{display:none}}
-@media(max-width:380px){#form th,#form td{padding-inline:2px} #setupBody input[data-f=name]{padding:0 8px} #setup header .w-btn{padding:0 13px}}
-@media(max-width:350px){#profs h2{gap:10px;font-size:28px} #tabs button,#scope button{font-size:15px} #sum div{padding-inline:12px 4px} #setupBody .w-group .w-btn{font-size:16px} .w-zone{grid-template-columns:minmax(0,1fr) 52px 52px 34px 34px;gap:5px} .w-zone .w-icon{width:34px} #setup header{gap:2px;padding-inline:10px} #setup h2{padding-left:4px;font-size:18px} #setup header .w-icon{width:38px} #depts{gap:0} #depts button{min-width:60px;padding:0 6px;gap:4px;font-size:15px} #form td:not(:first-child){min-width:30px;font-size:18px} #dayBtn{padding:0 10px} #bar{gap:8px} #bar .w-btn{padding:0 12px;gap:6px} #bar .w-group{gap:8px} th{padding-left:0;font-size:13px}}
+@media(max-width:380px){#form th,#form td{padding-inline:2px} #setupBody input[data-f=name]{padding:0 8px} .w-zone{grid-template-columns:26px minmax(0,1fr) 54px 54px 34px 34px;gap:4px} .w-zone .w-icon{width:34px} #setup header .w-btn{padding:0 13px}}
+@media(max-width:350px){#profs h2{gap:10px;font-size:28px} #tabs button,#scope button{font-size:15px} #sum div{padding-inline:12px 4px} #setupBody .w-group .w-btn{font-size:16px} .w-zone{grid-template-columns:22px minmax(0,1fr) 50px 50px 32px 32px;gap:4px} .w-zone .w-icon{width:32px} #setupBody input[data-f=name]{padding:0 6px;font-size:17px} .w-dept{grid-template-columns:22px minmax(0,1fr) 32px} .w-dept .w-icon{width:32px} .w-past .w-btn svg{display:none} #bar.w-past .w-icon{width:38px} #setup header{gap:2px;padding-inline:10px} #setup h2{padding-left:4px;font-size:18px} #setup header .w-icon{width:38px} #depts{gap:0} #depts button{min-width:60px;padding:0 6px;gap:4px;font-size:15px} #form td:not(:first-child){min-width:30px;font-size:18px} #dayBtn{padding:0 10px} #bar{gap:8px} #bar .w-btn{padding:0 12px;gap:6px} #bar .w-group{gap:8px} th{padding-left:0;font-size:13px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,dialog::backdrop{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -449,6 +467,7 @@ const ICON = {
   pen:'<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM13 8l3 3"/></svg>',
   swap:'<svg viewBox="0 0 24 24"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>',
   set:'<svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>',
+  grip:'<svg viewBox="0 0 24 24"><path d="M5 7.5h14M5 12h14M5 16.5h14"/></svg>',
   undo:'<svg viewBox="0 0 24 24"><path d="M9 4L4 9l5 5M4 9h10a5.5 5.5 0 0 1 0 11h-4"/></svg>',
   redo:'<svg viewBox="0 0 24 24"><path d="M15 4l5 5-5 5M20 9H10a5.5 5.5 0 0 0 0 11h4"/></svg>',
   prev:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -473,8 +492,9 @@ const signed = n => n > 0 ? '+' + n : n < 0 ? '−' + -n : '冇變';
    S.profiles 配置（每間醫院或者每份工一個）：{id, name, cur, depts, hide, wards}；S.at 而家用緊邊個
    S.wards、S.cur、S.depts、S.hide 直接指去而家嗰個配置（睇 attach）
    depts 科嘅次序（輸入同統計都跟）、hide 統計唔顯示嘅科
-   病房 {id, name, dept:預設科, areas:[{id,name,rs:[[由,至]…]}], days:{日期:{t, dept, areas, d}}, drafts:{日期:d}}
+   病房 {id, name, dept:預設科, areas:[{id,name,rs:[[由,至]…]}], days:{日期:{t, dept, areas, d, log}}, drafts:{日期:d}}
    rs 係區域嘅房號範圍，可以有幾段（1–5、10–14、20）；was 係病房設定開咗但未撳「完成」之前嘅區域
+   log 每次儲存改咗咩，由舊到新 [{t, a:加咗 [類別,格,號碼], x:減咗 [類別,格,號碼,排第幾]}]；冇 a、x 嗰個＝嗰日第一次儲存
    每日一張表：days 係已儲存，drafts 係未儲存；d = {類別:{格:[號碼]}}，次序就係輸入次序
    格：預設科用區域 id（有號碼範圍）；其他科全部病床都可能有，唔分區，一科一格 '#MED' */
 let day = today(), known = day;                   // 而家睇緊／輸入緊邊日，開 App 一定係今日
@@ -502,11 +522,13 @@ function cleanProf(s){
   const num = v => v === null || v === undefined || v === '' || !Number.isFinite(+v) ? null : Math.abs(Math.trunc(+v));
   const areas = l => (Array.isArray(l) ? l : []).map(a => ({id:String(a.id), name:String(a.name), rs:(Array.isArray(a.rs) ? a.rs : [[a.from, a.to]])      // 第五版之前：一個區得一段
     .map(x => [num([].concat(x)[0]), num([].concat(x)[1])]).filter(([f, t]) => f !== null && t !== null).map(([f, t]) => f > t ? [t, f] : [f, t])}));
+  const marks = l => (Array.isArray(l) ? l : []).filter(x => Array.isArray(x) && CATS.some(c => c[0] === x[0])).map(x => [x[0], String(x[1]), String(x[2]), ...(x.length > 3 ? [+x[3] || 0] : [])]);
+  const logs = l => Array.isArray(l) && l.length ? {log:l.map(x => ({t:+x.t || 0, ...(x.a || x.x ? {a:marks(x.a), x:marks(x.x)} : {})}))} : {};
   const text = l => [...new Set((Array.isArray(l) ? l : []).map(x => String(x).trim()).filter(Boolean))], found = [];
   const edit = d => pour(d, x => ({k:String(x.k), n:String(x.n)}));
   const wards = s.wards.map(w => {
     const o = {id:String(w.id), name:String(w.name), dept:String(w.dept || ''), areas:areas(w.areas), days:{}, drafts:{}}; if(w.was) o.was = areas(w.was);
-    for(const [k, r] of Object.entries(w.days || {})) if(/^\d{4}-\d\d-\d\d$/.test(k)) o.days[k] = {t:+r.t || 0, dept:String(r.dept || ''), areas:areas(r.areas), d:pour(r.d, String)};
+    for(const [k, r] of Object.entries(w.days || {})) if(/^\d{4}-\d\d-\d\d$/.test(k)) o.days[k] = {t:+r.t || 0, dept:String(r.dept || ''), areas:areas(r.areas), d:pour(r.d, String), ...logs(r.log)};
     for(const [k, d] of Object.entries(w.drafts || {})) if(/^\d{4}-\d\d-\d\d$/.test(k)) o.drafts[k] = edit(d);
     for(const r of (Array.isArray(w.recs) ? w.recs : []).slice().sort((a, b) => a.t - b.t)){
       const k = keyOf(new Date(+r.t || 0)), d = pour(r.d, String); if(!total(d)) continue;
@@ -687,14 +709,15 @@ function renderBoxes(){
   }
 }
 function renderBar(){
-  const w = ward();
+  const w = ward(), v = S.view === 'stat' && S.scope === 'now' ? seen() : null;
+  $('bar').classList.toggle('w-past', !!v);
   if(S.view === 'in'){
     $('bar').innerHTML = `<button class="w-btn" data-act="stat">${ICON.stat}統計</button>` + (w.drafts[day]
       ? `<div class="w-group"><button class="w-btn" data-act="cancel">取消</button><button class="w-btn main" data-act="ok">儲存<i>${changed()}</i></button></div>`
       : w.days[day] ? `<button class="w-btn" data-act="ok">${ICON.tick}已儲存</button>` : `<button class="w-btn main" data-act="ok" style="opacity:.45">儲存</button>`);
   }else{
-    $('bar').innerHTML = `<button class="w-btn" data-act="in">${ICON.pen}輸入</button>
-      <div class="w-group"><button class="w-btn${TRIAL ? ' main' : ''}" data-act="copy">複製</button>${TRIAL ? '' : '<button class="w-btn main" data-act="csv">匯出 CSV</button>'}</div>`;
+    $('bar').innerHTML = `<button class="w-btn" data-act="in">${ICON.pen}輸入</button>` + (S.scope === 'now' ? `<div class="w-group">${v ? `<button class="w-icon" data-act="older" aria-label="上一次更改"${v.i ? '' : ' disabled'}>${ICON.prev}</button><button class="w-icon" data-act="newer" aria-label="下一次更改"${v.i < v.of - 1 ? '' : ' disabled'}>${ICON.next}</button>` : ''}
+      <button class="w-btn" data-act="hist" aria-pressed="${!!v}"${w.days[day] ? '' : ' disabled'}>歷史</button><button class="w-btn" data-act="copy">複製</button></div>` : `<div class="w-group"><button class="w-btn${TRIAL ? ' main' : ''}" data-act="copy">複製</button>${TRIAL ? '' : '<button class="w-btn main" data-act="csv">匯出 CSV</button>'}</div>`);
   }
 }
 function counts(){ renderTabs(); renderBar(); renderStrip(); markDups(); }
@@ -712,7 +735,7 @@ function setCat(c){
   S.cat = c; save(); render(); padInfo();
   if(!calm.matches) for(const l of areasEl.querySelectorAll('.w-list')) l.animate([{transform:`translateX(${dir*60}px)`, opacity:0}, {transform:'none', opacity:1}], {duration:260, easing:'cubic-bezier(.2,.9,.25,1)'});
 }
-function go(view){ closePad(); S.view = view; save(); render(); if(view === 'stat') $('stat').scrollTop = 0; }
+function go(view){ closePad(); back = null; S.view = view; save(); render(); if(view === 'stat') $('stat').scrollTop = 0; }
 
 /* ================= 配置：每間醫院或者每份工一套病房、科同紀錄 ================= */
 const PICKED = 'hw-picked';                       // 今次開 App 揀過未（自動更新重新載入唔使再揀）
@@ -740,13 +763,25 @@ function nameProf(el, p){                          // p = 改名；冇 p = 新�
     renderProfs();
   }, {once:true});
 }
+// 複製成個配置放喺佢下面，即刻改名；all = 連每日紀錄
+function copyProf(p, all){
+  const x = cleanProf(JSON.parse(JSON.stringify(p))), base = p.name.replace(/ 副本( \d+)?$/, '').slice(0, 14) + ' 副本'; let n = 1;
+  x.id = uid(); while(S.profiles.some(y => y.name === base + (n > 1 ? ' ' + n : ''))) n++; x.name = base + (n > 1 ? ' ' + n : '');
+  for(const w of x.wards){ const id = uid(); if(x.cur === w.id) x.cur = id; w.id = id; if(!all){ w.days = {}; w.drafts = {}; } }
+  const i = S.profiles.indexOf(p) + 1; S.profiles.splice(i, 0, x); if(!save()){ S.profiles.splice(i, 1); return; }
+  renderProfs(); nameProf($('profs').querySelectorAll('.w-prof')[i].querySelector('.go'), x);
+}
 $('profs').addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b || b.matches('.w-set0')) return;
   const row = b.closest('.w-prof'), p = row && S.profiles.find(x => x.id === row.dataset.p);
   if(b.dataset.act === 'new') return nameProf(b);
   if(b.dataset.act !== 'edit') return useProf(p.id);
-  openSheet(`<h2>${esc(p.name)}</h2><button class="w-btn" data-a="name">${ICON.pen}改名</button>${S.profiles.length > 1 ? '<button class="w-btn red" data-a="rm">刪除配置</button>' : ''}`, x => {
+  openSheet(`<h2>${esc(p.name)}</h2><button class="w-btn" data-a="name">${ICON.pen}改名</button><button class="w-btn" data-a="copy">複製</button>${S.profiles.length > 1 ? '<button class="w-btn red" data-a="rm">刪除配置</button>' : ''}`, x => {
     if(x.dataset.a === 'name') return nameProf(row.querySelector('.go'), p);
+    if(x.dataset.a === 'copy'){
+      if(!p.wards.some(w => Object.keys(w.days).length + Object.keys(w.drafts).length)) return copyProf(p, true);
+      return openSheet(`<h2>複製 ${esc(p.name)}</h2><button class="w-btn main">病房同科</button><button class="w-btn" data-all="1">病房、科同紀錄</button>`, y => copyProf(p, !!y.dataset.all));
+    }
     ask(`刪除 ${p.name}？${p.wards.length ? countOf([p]) + '都會刪除' : ''}`, '刪除配置', () => {
       S.profiles = S.profiles.filter(y => y !== p); if(S.at === p.id) S.at = S.profiles[0].id; D = W = null; save(); renderProfs();
     });
@@ -959,6 +994,63 @@ areasEl.addEventListener('keydown', e => {
 });
 document.addEventListener('pointerdown', e => { lastTap = Date.now(); if(!e.target.closest('.w-chip')) disarm(); }, true);
 
+/* ================= 拖動改次序：配置撳住張卡，區域同科撳住左邊 ≡ ================= */
+// row 一行；grip 撳邊度先拖到；hold 要撳住幾耐（0 = 即刻）；done(由第幾, 去第幾) 改資料再畫過
+const move = (l, a, b) => { const x = [...l]; x.splice(b, 0, x.splice(a, 1)[0]); return x; };
+let sorting = false;
+function sortable(box, row, grip, hold, done){
+  let m = null;
+  const slide = (els, was) => { if(!calm.matches) els.forEach((e, i) => { const y = was[i] - e.getBoundingClientRect().top; if(Math.abs(y) > 1) e.animate([{transform:`translateY(${y}px)`}, {transform:'none'}], {duration:200, easing:'cubic-bezier(.2,.9,.25,1)'}); }); };
+  const start = () => {
+    clearTimeout(m.tm); m.on = sorting = true; m.s0 = box.scrollTop; m.y0 = m.y; m.to = m.from;
+    m.r = m.rows.map(e => { const r = e.getBoundingClientRect(); return {top:r.top, h:r.height}; }); m.gap = m.r[m.from].h + parseFloat(getComputedStyle(m.el).marginBottom);
+    m.el.classList.add('w-lift'); try{ navigator.vibrate && navigator.vibrate(12); }catch(e){}
+    for(const e of m.rows) if(e !== m.el && !calm.matches) e.style.transition = 'transform .2s cubic-bezier(.2,.9,.25,1)';
+    place(); roll();
+  };
+  const place = () => {                            // 向下拖睇底邊、向上拖睇頂邊，過咗第二行嘅中間就換位
+    const dy = m.y - m.y0 + box.scrollTop - m.s0, me = m.r[m.from], top = me.top + dy, bot = top + me.h; m.to = m.from;
+    m.rows.forEach((e, i) => {
+      if(i === m.from) return; const mid = m.r[i].top + m.r[i].h / 2, by = i > m.from && bot > mid ? -1 : i < m.from && top < mid ? 1 : 0;
+      m.to -= by; e.style.transform = by ? `translateY(${by * m.gap}px)` : '';
+    });
+    m.el.style.transform = `translateY(${dy}px)`; if(Math.abs(dy) > 4) m.moved = true;
+  };
+  const roll = () => {                             // 拖到上下邊自動捲
+    if(!m || !m.on) return; const r = box.getBoundingClientRect(), v = m.y < r.top + 50 ? m.y - r.top - 50 : m.y > r.bottom - 50 ? m.y - r.bottom + 50 : 0;
+    if(v && m.moved){ const s = box.scrollTop; box.scrollTop += Math.max(-9, Math.min(9, v / 4)); if(s !== box.scrollTop) place(); }
+    requestAnimationFrame(roll);
+  };
+  const end = ok => {
+    const g = m; m = null; sorting = false; clearTimeout(g.tm); if(!g.on) return;
+    const was = g.rows.map(e => e.getBoundingClientRect().top); g.el.classList.remove('w-lift'); for(const e of g.rows) e.style.transition = e.style.transform = '';
+    if(g.moved){ const stop = e => { e.stopPropagation(); e.preventDefault(); }; addEventListener('click', stop, true); setTimeout(() => removeEventListener('click', stop, true), 60); }      // 放手嗰下唔當撳
+    if(!ok || g.to === g.from) return slide(g.rows, was);
+    const top = box.scrollTop; done(g.from, g.to); box.scrollTop = top;
+    slide([...box.querySelectorAll(row)], move(was, g.from, g.to));
+  };
+  box.addEventListener('pointerdown', e => {
+    const g = e.target.closest(grip); if(!g || !e.isPrimary || e.button > 0) return;
+    if(m) end(false); if(!hold) blurIn();
+    const el = g.closest(row), rows = [...box.querySelectorAll(row)]; if(rows.length < 2) return;
+    m = {el, rows, from:rows.indexOf(el), id:e.pointerId, mouse:e.pointerType === 'mouse', x0:e.clientX, y0:e.clientY, y:e.clientY};
+    if(hold) m.tm = setTimeout(start, hold); else start();
+  });
+  addEventListener('pointermove', e => {
+    if(!m || e.pointerId !== m.id) return; m.y = e.clientY;
+    if(m.on) return place();
+    if(Math.hypot(e.clientX - m.x0, e.clientY - m.y0) > 8){ if(m.mouse) start(); else{ clearTimeout(m.tm); m = null; } }      // 未撳住就郁 = 想捲畫面
+  });
+  addEventListener('pointerup', e => { if(m && e.pointerId === m.id) end(true); });
+  addEventListener('pointercancel', e => { if(m && e.pointerId === m.id) end(false); });
+  box.addEventListener('touchmove', e => { if(m && m.on && e.cancelable) e.preventDefault(); }, {passive:false});
+  box.addEventListener('keydown', e => {           // 鍵盤：上下箭嘴
+    const g = e.target.closest(grip), d = {ArrowUp:-1, ArrowDown:1}[e.key]; if(!g || !d) return;
+    const rows = [...box.querySelectorAll(row)], i = rows.indexOf(g.closest(row)), j = i + d; if(j < 0 || j >= rows.length) return;
+    e.preventDefault(); const top = box.scrollTop; done(i, j); box.scrollTop = top; box.querySelectorAll(row)[j].querySelector(grip).focus();
+  });
+}
+
 /* ================= 儲存 ================= */
 function store(done){
   const w = ward(), d = data(), same = dups(d);
@@ -971,7 +1063,7 @@ function store(done){
   });
   const out = blank();
   for(const [c] of CATS) for(const [k, l] of Object.entries(d[c])) if(l.length) out[c][k] = l.map(x => x.n);
-  w.days[day] = {t:Date.now(), dept:w.dept, areas:copyAreas({areas:areasAll()}), d:out}; delete w.drafts[day]; W = null;
+  w.days[day] = {t:Date.now(), dept:w.dept, areas:copyAreas({areas:areasAll()}), d:out, log:logNext(w, w.days[day], out)}; delete w.drafts[day]; W = null;
   save(); done();
 }
 function confirmIn(){
@@ -979,6 +1071,55 @@ function confirmIn(){
   if(!w.drafts[day]) return w.days[day] ? now() : toast('未有號碼');
   store(() => { now(); toast(`${md(day)} 已儲存`); });
 }
+/* ================= 歷史：每次儲存改咗咩 ================= */
+let back = null, backAt = '';                     // 現在狀態睇緊歷史：由最新嗰次數返轉頭第幾次；null = 冇睇緊
+const logOf = r => r.log || [{t:r.t}];            // 第九版之前嘅紀錄：當做一次過輸入
+const mark = (c, k, n) => c + '|' + k + '|' + n;
+// 同上一次儲存比。淨係記加減，唔記成份，慳儲存空間；淨係改次序唔計一次
+function logNext(w, r, out){
+  const t = Date.now(); if(!r) return [{t}];
+  const flat = d => CATS.flatMap(([c]) => Object.entries(d[c]).flatMap(([k, l]) => l.map((x, i) => [c, k, String(x.n === undefined ? x : x.n), i])));
+  const was = flat(fresh0(w, r)), now = flat(out), ids = l => new Set(l.map(x => mark(...x))), A = ids(was), B = ids(now);
+  const a = now.filter(x => !A.has(mark(...x))).map(x => x.slice(0, 3)), x = was.filter(x => !B.has(mark(...x)));
+  let log = logOf(r);
+  if(r.dept !== w.dept){                           // 預設科改咗：舊紀錄嘅格都跟住轉
+    const to = ([c, k, n, ...i]) => [c, !other(k) ? '#' + r.dept : k === '#' + w.dept ? (w.areas.find(a => inside(a, n)) || w.areas[0]).id : k, n, ...i];
+    log = log.map(e => e.a ? {t:e.t, a:e.a.map(to), x:e.x.map(to)} : e);
+  }
+  return a.length || x.length ? [...log, {t, a, x}] : log;
+}
+// 第 i 次儲存之後嘅樣：由最新嗰份一步步退返去。d 係嗰陣嘅號碼，all 連埋嗰次減咗嘅（放返原位）
+function version(r, i){
+  const log = logOf(r), d = pour(r.d, String), e = log[i];
+  const at = (c, n) => Object.keys(d[c]).find(k => d[c][k].includes(n));
+  const home = (k, n) => other(k) || r.areas.some(a => a.id === k) ? k : (r.areas.find(a => inside(a, n)) || r.areas[0] || {id:k}).id;
+  for(let j = log.length - 1; j > i; j--){
+    for(const [c, k, n] of log[j].a){ const q = (d[c][k] || []).includes(n) ? k : at(c, n); if(q) d[c][q].splice(d[c][q].indexOf(n), 1); }
+    for(const [c, k, n, m] of log[j].x){ const q = home(k, n); (d[c][q] || (d[c][q] = [])).splice(m, 0, n); }
+  }
+  const plus = new Set(), cut = new Set(), all = pour(d, String), up = {}, down = {};
+  for(const [c] of CATS){
+    const a = e.a ? e.a.filter(x => x[0] === c).map(x => x[2]) : Object.values(d[c]).flat(), x = e.x ? e.x.filter(x => x[0] === c) : [];
+    for(const n of a){ const q = at(c, n); if(q) plus.add(mark(c, q, n)); }
+    for(const [, k, n, m] of x){                   // m 係減之前排第幾，加咗嘅唔計
+      const q = home(k, n), l = all[c][q] || (all[c][q] = []); let p = 0, seen = 0;
+      while(p < l.length && (seen < m || plus.has(mark(c, q, l[p])))) if(!plus.has(mark(c, q, l[p++]))) seen++;
+      l.splice(p, 0, n); cut.add(mark(c, q, n));
+    }
+    up[c] = a.length; down[c] = x.length;
+  }
+  up.all = CATS.reduce((n, [c]) => n + up[c], 0); down.all = CATS.reduce((n, [c]) => n + down[c], 0);
+  return {i, of:log.length, t:e.t, d, all, plus, cut, up, down};
+}
+function seen(){                                   // 而家睇緊邊次；唔係睇歷史就 null
+  const w = ward(), r = w && w.days[day]; if(back === null || !r) return null;
+  if(backAt !== S.cur + day){ back = 0; backAt = S.cur + day; }      // 轉咗日子或者病房：由最新嗰次睇起
+  const n = logOf(r).length; back = Math.min(back, n - 1);
+  return version(r, n - 1 - back);
+}
+const timeOf = t => { const d = new Date(t), k = keyOf(d); return t ? `${k === day ? '' : md(k) + ' '}${p2(d.getHours())}:${p2(d.getMinutes())}` : ''; };
+const deltaOf = (v, c) => [v.up[c] && '+' + v.up[c], v.down[c] && '−' + v.down[c]].filter(Boolean);
+
 /* ================= 統計 ================= */
 const sumOf = r => Object.fromEntries([...CATS.map(([c]) => [c, size(r.d, c)]), ['all', total(r.d)]]);
 const keys = () => Object.keys(ward().days).sort();
@@ -992,7 +1133,8 @@ function diff(k){
 }
 // 一份紀錄拆做一行行：預設科每區一行（改咗區域名會跟），跟住其他科一科一行
 const byOrder = l => [...S.depts.filter(x => l.includes(x)), ...l.filter(x => !S.depts.includes(x))];
-const rowsOf = (w, r) => [...r.areas.map(a => [a.id, (w.areas.find(x => x.id === a.id) || a).name, r.dept, a.rs]), ...byOrder(inData(r.d)).map(x => ['#' + x, x, x, []])]
+const rankOf = (w, a) => { const i = w.areas.findIndex(x => x.id === a.id); return i < 0 ? w.areas.length : i; };      // 區域次序跟病房設定
+const rowsOf = (w, r) => [...[...r.areas].sort((a, b) => rankOf(w, a) - rankOf(w, b)).map(a => [a.id, (w.areas.find(x => x.id === a.id) || a).name, r.dept, a.rs]), ...byOrder(inData(r.d)).map(x => ['#' + x, x, x, []])]
   .map(([k, name, dept, rs]) => ({k, name, dept, rs, ...Object.fromEntries(CATS.map(([c]) => [c, r.d[c][k] || []]))}));
 const fu = x => x.old.length + x.move.length;                       // FU = 舊症 + 轉床
 const add = l => l.reduce((m, n) => m + n, 0);
@@ -1000,6 +1142,8 @@ const cell = n => `<td${n ? '' : ' class="z"'}>${n}</td>`;
 const head = (n, more = '') => `<thead><tr><th>${n}</th>${CATS.map(x => `<th>${x[1]}</th>`).join('')}<th>合計</th>${more}</tr></thead>`;
 const seg = (id, l, now) => `<div id="${id}">${l.map(([k, n]) => `<button data-${id}="${k}" aria-pressed="${k === now}">${n}</button>`).join('')}</div>`;
 function renderStat(){
+  if(S.scope !== 'now') back = null;
+  $('stat').classList.toggle('w-past', back !== null);
   $('stat').innerHTML = seg('scope', SCOPES, S.scope) + {now:nowHTML, sum:sumHTML, trend:trendHTML}[S.scope]();
   const b = $('bars'), f = $('form'); if(b) b.scrollLeft = b.scrollWidth;
   if(f) f.classList.toggle('more', f.scrollWidth > f.clientWidth + 1);
@@ -1010,10 +1154,13 @@ const noneHTML = t => `<div class="w-none">${t}<button class="w-btn main" data-a
 function nowHTML(){
   const w = ward(), r = w.days[day]; let h = dayRow(keys());
   if(!r) return h + noneHTML(w.drafts[day] ? '未儲存' : '未有紀錄');
-  const s = sumOf(r), same = dups(r.d), l = rowsOf(w, r), chips = (x, c) => x[c].map(v => `<i class="w-${c}${same.has(+v) ? ' dup' : ''}">${esc(v)}</i>`).join('');
-  h += `<div id="sum">${CATS.map(([c, n]) => `<div class="w-${c}"><b>${n}</b><i>${s[c]}</i></div>`).join('')}<div><b>合計</b><i>${s.all}</i></div></div>`;
-  return h + l.map(x => { const n = fu(x) + x.new.length, row = (html, c, n) => n ? `<div><p>${html}</p><b class="c-${c}">${n}</b></div>` : '';
-    return `<section class="w-now${n ? '' : ' nil'}"><h3><span>${esc(x.name)}${x.rs.length ? `<small class="w-rg">(${rangeHTML(x)})</small>` : ''}${other(x.k) || l.every(y => !other(y.k)) ? '' : `<small>${esc(x.dept)}</small>`}</span>${!n || (fu(x) && x.new.length) ? `<span class="n">${n}</span>` : ''}</h3>${row(chips(x, 'old') + chips(x, 'move'), 'old', fu(x))}${row(chips(x, 'new'), 'new', x.new.length)}</section>`; }).join('');
+  const v = seen(), s = sumOf(v || r), same = dups(r.d), l = rowsOf(w, v ? {...r, d:v.all} : r);
+  const kind = (c, k, n) => !v ? `w-${c}${same.has(+n) ? ' dup' : ''}` : v.cut.has(mark(c, k, n)) ? 'w-cut' : v.plus.has(mark(c, k, n)) ? `w-${c} w-plus` : 'w-same';
+  const chips = (x, c) => x[c].map(n => `<i class="${kind(c, x.k, n)}">${esc(n)}</i>`).join(''), num = (x, c) => x[c].filter(n => !v || !v.cut.has(mark(c, x.k, n))).length;
+  if(v) h += `<div id="hist">更改 ${v.i + 1}/${v.of}<span>${timeOf(v.t)}</span></div>`;
+  h += `<div id="sum">${[...CATS, ['all', '合計']].map(([c, n]) => `<div class="w-${c}"><b>${n}</b><i>${s[c]}${v && deltaOf(v, c).length ? `<u>${deltaOf(v, c).map(x => `(${x})`).join('<br>')}</u>` : ''}</i></div>`).join('')}</div>`;
+  return h + l.map(x => { const f = num(x, 'old') + num(x, 'move'), m = num(x, 'new'), n = f + m, row = (html, c, n) => html ? `<div><p>${html}</p><b class="c-${c}">${n}</b></div>` : '';
+    return `<section class="w-now${fu(x) + x.new.length ? '' : ' nil'}"><h3><span>${esc(x.name)}${x.rs.length ? `<small class="w-rg">(${rangeHTML(x)})</small>` : ''}${other(x.k) || l.every(y => !other(y.k)) ? '' : `<small>${esc(x.dept)}</small>`}</span>${(f && m) || !(fu(x) + x.new.length) ? `<span class="n">${n}</span>` : ''}</h3>${row(chips(x, 'old') + chips(x, 'move'), 'old', f)}${row(chips(x, 'new'), 'new', m)}</section>`; }).join('');
 }
 // 分頁二：統計。照病房張紙：橫行係病房，直欄係科，每科分 FU 同 New；同一科有幾個區就列埋每區幾多
 const shownDepts = () => byOrder([...new Set([...S.depts, ...S.wards.flatMap(w => w.days[day] ? [w.days[day].dept, ...inData(w.days[day].d)] : [])])]);
@@ -1114,7 +1261,16 @@ function asText(){
     for(const x of f.rows) if(x.r) out.push('', `${x.w.name} 總數 ${x.all}`, ...f.depts.flatMap((d, i) => x.by[i] ? [`${d}：FU ${part(x.by[i][0])}、New ${part(x.by[i][1])}`] : []));
     return out.concat('', ...f.depts.map((d, i) => `${d} ${add(f.sub[i])}（FU ${f.sub[i][0]}、New ${f.sub[i][1]}）`), `總數 ${f.all}`).join('\n');
   }
-  const r = w.days[day], s = sumOf(r), out = [`${w.name} ${dayText(day)}`, `${CATS.map(([c, n]) => `${n} ${s[c]}`).join('、')}、合計 ${s.all}`];
+  const r = w.days[day], v = seen();
+  if(v){                                           // 睇緊歷史：淨係寫嗰次加咗、減咗邊啲
+    const s = sumOf(v), out = [`${w.name} ${dayText(day)} 更改 ${v.i + 1}/${v.of} ${timeOf(v.t)}`.trim(), [...CATS, ['all', '合計']].map(([c, n]) => `${n} ${s[c]}${deltaOf(v, c).length ? `（${deltaOf(v, c).join('、')}）` : ''}`).join('、')];
+    for(const x of rowsOf(w, {...r, d:v.all})){
+      const l = CATS.flatMap(([c, n]) => [['加', v.plus], ['減', v.cut]].map(([k, set]) => [`${k}${n}`, x[c].filter(y => set.has(mark(c, x.k, y)))])).filter(y => y[1].length);
+      if(l.length) out.push('', x.name, ...l.map(([k, y]) => `${k}：${y.join('、')}`));
+    }
+    return out.join('\n');
+  }
+  const s = sumOf(r), out = [`${w.name} ${dayText(day)}`, `${CATS.map(([c, n]) => `${n} ${s[c]}`).join('、')}、合計 ${s.all}`];
   for(const x of rowsOf(w, r)) if(fu(x) + x.new.length) out.push('', x.name, ...CATS.filter(([c]) => x[c].length).map(([c, n]) => `${n}：${x[c].join('、')}`));
   return out.join('\n');
 }
@@ -1203,7 +1359,8 @@ function goStep(n){
   blurIn(); step(); if(!E.log[E.at + n]) return;
   const box = $('setupBody'), vals = () => new Map([...box.querySelectorAll('input')].map(x => [x.id, x.value])), was = vals(), depts = $('deptBox').innerHTML, top = box.scrollTop;
   restore(E.log[E.at += n]); save(); renderSetup(); box.scrollTop = top; steps();
-  const hit = [...box.querySelectorAll('input')].filter(x => was.get(x.id) !== x.value); hit.forEach(flash);
+  const now = vals(), ids = [...now.keys()], old = [...was.keys()], same = ids.length === old.length && ids.every(x => was.has(x));      // same：冇加冇減，次序唔同就係搬咗
+  const hit = [...box.querySelectorAll('input')].filter((x, i) => was.get(x.id) !== x.value || (same && old[i] !== x.id)); hit.forEach(flash);
   const el = hit[0] || (depts !== $('deptBox').innerHTML && $('deptBox')); if(!el) return;      // 改咗嗰度唔喺畫面就捲過去
   const a = el.getBoundingClientRect(), b = box.getBoundingClientRect(); if(a.top < b.top || Math.min(a.bottom, a.top + 120) > b.bottom) box.scrollTop += a.top - b.top - b.height * .3;
 }
@@ -1272,7 +1429,8 @@ function drawLines(skip, quiet){
   }
 }
 
-const deptHTML = () => `<div class="w-lab">科</div>${S.depts.map(d => { const on = d === ward().dept; return `<div class="w-dept"><button data-act="dflt" data-d="${esc(d)}" aria-pressed="${on}">${esc(d)}<span>${on ? '預設' : '設為預設'}</span></button>
+const gripHTML = n => `<button class="w-grip" aria-label="拉動 ${esc(n)} 改次序">${ICON.grip}</button>`;
+const deptHTML = () => `<div class="w-lab">科</div>${S.depts.map(d => { const on = d === ward().dept; return `<div class="w-dept">${gripHTML(d)}<button data-act="dflt" data-d="${esc(d)}" aria-pressed="${on}">${esc(d)}<span>${on ? '預設' : '設為預設'}</span></button>
   <button class="w-icon" data-act="rmDept" data-d="${esc(d)}" aria-label="刪除 ${esc(d)}"${on ? ' hidden' : ''}>${ICON.x}</button></div>`; }).join('')}<button class="w-btn" data-act="addDept" style="width:100%">${ICON.plus}加科</button>`;
 function drawDepts(){ $('deptBox').innerHTML = deptHTML(); }
 function addDept(btn){
@@ -1297,7 +1455,7 @@ function renderSetup(){
   const w = ward(); $('setupBody').style.paddingBottom = '';
   $('setupBody').innerHTML = `<div><label for="wName">病房名</label><input id="wName" value="${esc(w.name)}" maxlength="20" autocomplete="off"></div>
     <div class="w-zone head"><span>區域</span><span>由</span><span>至</span></div>
-    ${w.areas.map(a => `<div class="w-zone" data-a="${esc(a.id)}"><input id="n-${esc(a.id)}" data-f="name" value="${esc(a.name)}" maxlength="12" autocomplete="off" aria-label="區域名">
+    ${w.areas.map(a => `<div class="w-zone" data-a="${esc(a.id)}">${gripHTML(a.name)}<input id="n-${esc(a.id)}" data-f="name" value="${esc(a.name)}" maxlength="12" autocomplete="off" aria-label="區域名">
       <button class="w-icon w-add" data-act="addLine" aria-label="${esc(a.name)} 加一行範圍">${ICON.plus}</button></div>`).join('')}
     <p class="w-warn" id="warn" role="status" hidden></p>
     <button class="w-btn" data-act="addArea">${ICON.plus}加區域</button>
@@ -1347,6 +1505,9 @@ $('setupBody').addEventListener('change', e => {
   }
   save(); step();
 });
+sortable($('setupBody'), '.w-zone[data-a]', '.w-zone[data-a] .w-grip', 0, (a, b) => { const w = ward(); w.areas = move(w.areas, a, b); save(); renderSetup(); step(); });
+sortable($('setupBody'), '.w-dept', '.w-dept .w-grip', 0, (a, b) => { S.depts = move(S.depts, a, b); save(); drawDepts(); step(); });
+sortable($('profs'), '.w-prof', '.go', 300, (a, b) => { S.profiles = move(S.profiles, a, b); save(); renderProfs(); });
 $('setupBody').addEventListener('keydown', e => {
   if(e.key !== 'Enter' || !e.target.matches('input')) return;
   const l = [...$('setupBody').querySelectorAll('input')], n = l[l.indexOf(e.target) + 1];
@@ -1464,6 +1625,8 @@ $('bar').addEventListener('click', e => {
   else if(a === 'in') go(a);                       // 留喺統計揀咗嗰日
   else if(a === 'cancel') cancel();
   else if(a === 'ok') confirmIn();
+  else if(a === 'hist'){ back = back === null ? 0 : null; render(); }
+  else if(a === 'older' || a === 'newer'){ back += a === 'older' ? 1 : -1; render(); }
   else if(!shown().length) toast('未有紀錄');
   else if(a === 'copy') copyText(asText());
   else give(`ward-${S.scope === 'sum' ? 'summary-' : ''}${S.scope === 'trend' ? today() : day}.csv`, 'text/csv', asCSV(), title() + ' 統計');
@@ -1498,7 +1661,7 @@ function checkVer(){
   fetch(location.pathname + '?vcheck=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.text() : '').then(x => {
     checking = false;
     const m = x.match(new RegExp('__HW' + "_VER='([0-9A-Za-z.\\-]+)'"));
-    if(!m || m[1] === VER || P || G || sheet.open || setupOpen() || document.activeElement.matches('input') || Date.now() - lastTap < 3000) return;
+    if(!m || m[1] === VER || P || G || sorting || sheet.open || setupOpen() || document.activeElement.matches('input') || Date.now() - lastTap < 3000) return;
     const k = 'hw-reload-' + m[1];
     try{ const l = +sessionStorage.getItem(k); if(l && Date.now() - l < 120000) return; sessionStorage.setItem(k, Date.now()); }catch(e){}
     save(); location.replace(location.pathname + '?v=' + encodeURIComponent(m[1]));
