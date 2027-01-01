@@ -1,0 +1,17 @@
+{
+  "name": "病房資料庫",
+  "short_name": "病房資料",
+  "description": "輸入新症、出院、轉床位號碼，自動分區同出統計列表",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f3b40",
+  "theme_color": "#0f3b40",
+  "lang": "zh-Hant-HK",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
