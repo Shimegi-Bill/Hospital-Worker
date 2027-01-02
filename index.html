@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <!-- 版本號：上載前一定要改（格式 日期-次數） -->
-<script>window.__HW_VER='2027.01.02-8';</script>
+<script>window.__HW_VER='2027.01.02-9';</script>
 <!-- 畫面出之前就套用顏色，唔會閃。key 要同下面 KEY 一樣 -->
 <script>try{var m=/"theme":"(\w+)"/.exec(localStorage.getItem('hospital-worker.v5')||'');if(m)document.documentElement.dataset.theme=m[1]}catch(e){}</script>
 <style>
@@ -1595,8 +1595,8 @@ function aiPrompt(){
   圈住、有 highlight → 新症MOVE
   圈住、冇 highlight → 新症
 - 號碼旁邊寫住「→23」= 搬咗去 23 號床：填 23，唔好填舊嗰個。類別照舊
-- 號碼後面跟住一個一樣大細嘅英文字（例如 33X、10A），係床號一部分，要抄
-- 打大交叉、塗黑咗、塗改液遮咗 = 唔要。塗改液上面重新寫過，就抄新嗰個
+- 有啲床位個名本身有英文字，例如 33X、10A：英文字寫喺號碼後面、一樣大細，要照抄。33X 嘅 X 係床位名，唔係交叉；33 同 33X 係兩個唔同嘅床位
+- 成個號碼上面打咗大交叉（交叉冚住個號碼）、塗黑咗、塗改液遮咗 = 唔要。塗改液上面重新寫過，就抄新嗰個
 
 【唔使理】
 - 號碼上面或者右上角細細個嘅英文字（負責人簡寫，一至兩個字母）
