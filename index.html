@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>List Calculator</title>
-<meta name="claude:search" content="List Calculator：手機用嘅病房號碼輸入工具。揀配置、日期、科同舊症、舊症轉床、新症轉床、新症，用數字鍵盤輸入房號，按範圍自動分去唔同病房區域，重複變紅色，儲存之後睇現在狀態、按科統計表（FU／New）同每日變化。深綠、白色、黑色三隻顏色。Ward census and daily tally app.">
+<meta name="claude:search" content="List Calculator：手機用嘅病房號碼輸入工具。揀配置、日期、科同舊症、舊症MOVE、新症MOVE、新症，用數字鍵盤輸入房號，按範圍自動分去唔同病房區域，重複變紅色，儲存之後睇現在狀態、按科統計表（FU／New）同每日變化。深綠、白色、黑色三隻顏色。Ward census and daily tally app.">
 <meta name="theme-color" content="#0f3b40">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <!-- 版本號：上載前一定要改（格式 日期-次數） -->
-<script>window.__HW_VER='2027.01.02-6';</script>
+<script>window.__HW_VER='2027.01.02-7';</script>
 <!-- 畫面出之前就套用顏色，唔會閃。key 要同下面 KEY 一樣 -->
 <script>try{var m=/"theme":"(\w+)"/.exec(localStorage.getItem('hospital-worker.v5')||'');if(m)document.documentElement.dataset.theme=m[1]}catch(e){}</script>
 <style>
@@ -95,7 +95,7 @@ h2,h3{margin:0}
 /* 顏色帶：類別 + 全部 */
 #in{flex:1;display:flex;flex-direction:column;min-height:0}
 #band{background:var(--ac);color:var(--on);padding:10px 16px 12px;transition:background-color .28s}
-#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:14px;background:rgba(10,43,47,.16)}
+#tabs{display:grid;grid-template-columns:1fr 1.45fr 1.45fr 1fr;gap:4px;padding:4px;border-radius:14px;background:rgba(10,43,47,.16)}
 #tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;border-radius:11px;font-size:16px;font-weight:700;line-height:1.2;white-space:nowrap;transition:background-color .2s,color .2s}
 #tabs i{font:700 16px/1 var(--num);opacity:.75}
 #tabs [aria-selected=true]{background:var(--on);color:var(--ac)}
@@ -187,7 +187,8 @@ h2,h3{margin:0}
 #scope button,#span button{min-height:44px;border-radius:11px;font-weight:700;white-space:nowrap}
 #span{margin-top:12px;background:none;padding:0;gap:8px} #span button{background:var(--raise)}
 #scope [aria-pressed=true],#span [aria-pressed=true]{background:var(--plate);color:var(--pin)}
-#sum{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);color:var(--on)}
+#sum{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);color:var(--on)} #sum.w-five{grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,1.3fr)) repeat(2,minmax(0,1fr))}
+.w-mv{font-size:.86em;font-style:normal;letter-spacing:-.01em} table.area .w-mv,table.days .w-mv{font-size:.8em}
 #sum div{padding:9px 2px 11px 9px;animation:w-rise .42s var(--snap) backwards}
 #sum div:nth-child(2){animation-delay:.05s} #sum div:nth-child(3){animation-delay:.1s} #sum div:nth-child(4){animation-delay:.15s} #sum div:nth-child(5){animation-delay:.2s} #sum .w-all{background:var(--plate);color:var(--pin)}
 @keyframes w-rise{from{transform:translateY(26px);opacity:0}}
@@ -203,7 +204,7 @@ th:first-child,td:first-child{width:31%;text-align:left;overflow-wrap:anywhere}
 td:not(:first-child){font:600 20px/1 var(--num);font-variant-numeric:tabular-nums}
 td.z{opacity:.4}
 tr.sum>*{border-bottom:0;border-top:2px solid var(--ink);font-weight:800}
-/* 現在狀態：每區第一行舊症跟住轉床，新症另一行 */
+/* 現在狀態：每區第一行舊症跟住MOVE，新症另一行 */
 .w-now{margin:0 16px;padding:14px 0 16px;border-bottom:1px solid var(--line)}
 .w-now h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0!important;font-size:21px;overflow-wrap:anywhere}
 .w-now h3 .n{font:700 24px/1 var(--num)}
@@ -242,7 +243,7 @@ tr.sum>*{border-bottom:0;border-top:2px solid var(--ink);font-weight:800}
 #form .tot{font-weight:800}
 #form thead .date{font:700 17px/1 var(--num)}
 #form .n{background:#d9edc4} #form .m{background:#fdf0bd} #form .q{background:#fbdce6} #form .duo em{font-style:normal}
-#form.w-slim{margin-inline:4px} #form.w-slim.tight td:not(:first-child){font-size:16px} #form.w-slim.tight thead tr>*{font-size:11px} #form.w-slim.tight .w-sp em{font-size:11px} #form.w-slim.tight th,#form.w-slim.tight td{padding-inline:1px} #form.w-slim.tight thead tr>.tot{letter-spacing:-.03em} #form.w-slim .duo em{display:none} #form.w-slim.tight tr>:first-child{padding-inline:1px} #form thead tr:nth-child(2)>*{line-height:1.1}
+#form .w-mv{font-size:12px} #form.w-slim .w-mv,#form.w-slim.tight .w-mv{font-size:10px;letter-spacing:-.03em} #form.w-slim{margin-inline:4px} #form.w-slim.tight td:not(:first-child){font-size:16px} #form.w-slim.tight thead tr>*{font-size:11px} #form.w-slim.tight .w-sp em{font-size:11px} #form.w-slim.tight th,#form.w-slim.tight td{padding-inline:1px} #form.w-slim.tight thead tr>.tot{letter-spacing:-.03em} #form.w-slim .duo em{display:none} #form.w-slim.tight tr>:first-child{padding-inline:1px} #form thead tr:nth-child(2)>*{line-height:1.1}
 #form .sub>*{border-top:2px solid var(--on)}
 #form small{display:block;margin-top:3px;font-size:13px;font-weight:600}
 .w-sp{display:inline-flex;align-items:center;gap:1px} .w-sp em{font:600 13px/1.15 var(--num);text-align:right} .w-sp s{font:300 30px/1 var(--num);text-decoration:none;opacity:.55}
@@ -485,7 +486,7 @@ dialog .w-btn.main{background:var(--plate)} dialog .w-btn.red{background:var(--d
 const VER = window.__HW_VER, TRIAL = !!window.__HW_TRIAL;
 const KEY = 'hospital-worker.v5', OLD = ['hospital-worker.v4', 'hospital-worker.v3', 'hospital-worker.v2', 'hospital-worker.v1'];      // 舊存檔只讀唔改
 const BAD = 'hospital-worker.bad';                    // 讀唔到嘅存檔留底
-const CATS = [['old','舊症'],['move','舊症轉床'],['mnew','新症轉床'],['new','新症']];      // move、mnew：第十四版之前得一種轉床，當舊症轉床
+const CATS = [['old','舊症'],['move','舊症MOVE'],['mnew','新症MOVE'],['new','新症']];      // move、mnew：第十四版之前得一種，當舊症MOVE。MOVE＝要做行路運動嘅症（第十七版之前寫「MOVE」）
 const DEPTS = ['ORT','MED'];                            // 新病房嘅科，第一個係預設；之後喺病房設定加減
 const SCOPES = [['now','現在狀態'],['sum','統計'],['trend','每日變化']];
 const THEMES = [['green','深綠'],['white','白色'],['black','黑色']];
@@ -496,7 +497,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 const blank = () => ({old:{}, move:{}, mnew:{}, new:{}});
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
-// 床牌 logo，同主畫面圖示一樣；下面三粒色＝舊症、轉床、新症
+// 床牌 logo，同主畫面圖示一樣；下面三粒色＝舊症、MOVE、新症
 const LOGO = `<svg class="w-logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="2" width="38" height="27" rx="6" fill="var(--plate)"/><path d="M7 8.2a1.6 1.6 0 0 1 3.2 0V19H30v-1.6a1.6 1.6 0 0 1 3.2 0V23.4a1.6 1.6 0 0 1-3.2 0V22.4H10.2V23.4a1.6 1.6 0 0 1-3.2 0z"/><rect x="12" y="13" width="6.5" height="4.2" rx="2"/><path d="M20 17.2v-.6a3.6 3.6 0 0 1 3.6-3.6h1.9a3.6 3.6 0 0 1 3.6 3.6v.6z"/>${['old', 'move', 'new'].map((c, i) => `<rect x="${1 + i * 13}" y="32" width="12" height="6.5" rx="2" fill="var(--${c})"/>`).join('')}</svg>`;
 const ICON = {
   plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
@@ -531,7 +532,7 @@ const signed = n => n > 0 ? '+' + n : n < 0 ? '−' + -n : '冇變';
 /* ================= 資料 =================
    S.profiles 配置（每間醫院或者每份工一個）：{id, name, cur, depts, hide, wards}；S.at 而家用緊邊個
    S.wards、S.cur、S.depts、S.hide 直接指去而家嗰個配置（睇 attach）
-   depts 全部病房嘅科加埋，同時係次序（輸入同統計都跟）、hide 統計唔顯示嘅科；S.split 舊症同轉床分開計
+   depts 全部病房嘅科加埋，同時係次序（輸入同統計都跟）、hide 統計唔顯示嘅科；S.split 舊症同MOVE分開計
    病房 {id, name, dept:預設科, depts:呢個病房有嘅科, areas:[{id,name,rs:[[由,至]…]}], days:{日期:{t, dept, areas, d, log}}, drafts:{日期:d}}
    rs 係區域嘅房號範圍，可以有幾段（1–5、10–14、20）；was 係病房設定開咗但未撳「完成」之前嘅區域
    log 每次儲存改咗咩，由舊到新 [{t, a:加咗 [類別,格,號碼], x:減咗 [類別,格,號碼,排第幾]}]；冇 a、x 嗰個＝嗰日第一次儲存
@@ -780,7 +781,7 @@ function renderStrip(){
 const chipHTML = (x, a) => `<button class="w-chip${a.rs.length && !zonesOf(areasNow(), x.n).includes(a) ? ' off' : ''}" data-k="${esc(x.k)}" data-n="${esc(x.n)}" aria-label="${esc(x.n)}"><span>${esc(x.n)}</span>${ICON.x}</button>`;
 function renderTabs(){
   const d = data(), x = dept(), m = [...dups(d).values()].flat(), num = (n, bad) => `<i${bad ? ' class="bad" aria-label="有重複"' : ''}>${n}</i>`;
-  $('tabs').innerHTML = CATS.map(([c, n]) => `<button role="tab" data-c="${c}" aria-selected="${c === S.cat}">${n}${num(sizeOf(d, c, x), m.some(y => y[0] === x && y[1] === c))}</button>`).join('');      // 冇都寫 0，四粒先一樣高
+  $('tabs').innerHTML = CATS.map(([c, n]) => `<button role="tab" data-c="${c}" aria-selected="${c === S.cat}"><span>${mv(n)}</span>${num(sizeOf(d, c, x), m.some(y => y[0] === x && y[1] === c))}</button>`).join('');      // 冇都寫 0，四粒先一樣高
   const el = $('depts'), at = el.scrollLeft;
   el.innerHTML = deptsNow().map(y => { const n = CATS.reduce((n, [c]) => n + sizeOf(d, c, y), 0); return `<button data-d="${esc(y)}" aria-pressed="${y === x}">${esc(y)}${n ? num(n, m.some(z => z[0] === y)) : ''}</button>`; }).join('');
   el.scrollLeft = at;
@@ -1283,7 +1284,7 @@ function seen(){                                   // 而家睇緊邊次；唔�
   return version(r, n - 1 - back);
 }
 const timeOf = t => { const d = new Date(t), k = keyOf(d); return t ? `${k === day ? '' : md(k) + ' '}${p2(d.getHours())}:${p2(d.getMinutes())}` : ''; };
-const PAIR = [[['old', 'move'], '舊症＋轉床'], [['new', 'mnew'], '新症＋轉床']];      // 合埋計嘅兩個數
+const PAIR = [[['old', 'move'], '舊症＋MOVE'], [['new', 'mnew'], '新症＋MOVE']];      // 合埋計嘅兩個數
 // 頂部總數：合埋計得兩個，分開計四個，最尾一定係合計。v：睇緊歷史嗰次，連加減
 const topOf = (s, v) => [...(S.split ? CATS.map(([c, n]) => [[c], n]) : PAIR), [['all'], '合計']].map(([l, name]) => { const of = o => add(l.map(c => o[c] || 0)), up = v && of(v.up), down = v && of(v.down); return {c:l[0], name, n:of(s), by:[up && '+' + up, down && '−' + down].filter(Boolean)}; });
 
@@ -1303,10 +1304,10 @@ const byOrder = l => [...S.depts.filter(x => l.includes(x)), ...l.filter(x => !S
 const rankOf = (w, a) => { const i = w.areas.findIndex(x => x.id === a.id); return i < 0 ? w.areas.length : i; };      // 區域次序跟病房設定
 const rowsOf = (w, r) => [...[...r.areas].sort((a, b) => rankOf(w, a) - rankOf(w, b)).map(a => [a.id, (w.areas.find(x => x.id === a.id) || a).name, r.dept, a.rs]), ...byOrder(inData(r.d)).map(x => ['#' + x, x, x, []])]
   .map(([k, name, dept, rs]) => ({k, name, dept, rs, ...Object.fromEntries(CATS.map(([c]) => [c, r.d[c][k] || []]))}));
-const fu = x => x.old.length + x.move.length, nu = x => x.mnew.length + x.new.length, every = x => fu(x) + nu(x);      // FU = 舊症 + 舊症轉床；New = 新症轉床 + 新症
+const fu = x => x.old.length + x.move.length, nu = x => x.mnew.length + x.new.length, every = x => fu(x) + nu(x);      // FU = 舊症 + 舊症MOVE；New = 新症MOVE + 新症
 const add = l => l.reduce((m, n) => m + n, 0);
 const cell = n => `<td${n ? '' : ' class="z"'}>${n}</td>`;
-const wrap = n => n.replace('轉床', '<wbr>轉床');
+const mv = n => n.replace('MOVE', '<em class="w-mv">MOVE</em>'), wrap = n => mv(n).replace('<em', '<wbr><em');      // MOVE 字細少少先放得落
 const head = (n, more = '') => `<thead><tr><th>${n}</th>${CATS.map(x => `<th>${wrap(x[1])}</th>`).join('')}<th>合計</th>${more}</tr></thead>`;
 const seg = (id, l, now) => `<div id="${id}">${l.map(([k, n]) => `<button data-${id}="${k}" aria-pressed="${k === now}">${n}</button>`).join('')}</div>`;
 function renderStat(){
@@ -1336,7 +1337,7 @@ function setMarks(r, mk){ const was = r.mk; if(mk && mk.length) r.mk = mk; else 
 function markBed(b){ const r = ward().days[day], n = b.dataset.n, l = r.mk || []; undoMk = null; setMarks(r, l.includes(n) ? l.filter(x => x !== n) : [...l, n]); }
 function unmark(){ const r = ward().days[day]; if(r.mk){ undoMk = {r, mk:r.mk}; setMarks(r); } else if(undoMk && undoMk.r === r){ const mk = undoMk.mk; undoMk = null; setMarks(r, mk); } }
 const noneHTML = t => `<div class="w-none">${t}<button class="w-btn main" data-act="edit">${ICON.pen}輸入</button></div>`;
-// 分頁一：現在狀態。每區一行舊症跟住舊症轉床，下一行新症跟住新症轉床，次序就係輸入次序；行尾係總數，跟顏色
+// 分頁一：現在狀態。每區一行舊症跟住舊症MOVE，下一行新症跟住新症MOVE，次序就係輸入次序；行尾係總數，跟顏色
 function nowHTML(){
   const w = ward(), r = w.days[day]; let h = dayRow(keys());
   if(!r) return h + noneHTML(w.drafts[day] ? '未儲存' : '未有紀錄');
@@ -1344,7 +1345,7 @@ function nowHTML(){
   const kind = (c, k, n) => !v ? `w-${c}${same.has(bed(n)) ? ' dup' : ''}` : v.cut.has(mark(c, k, n)) ? 'w-cut' : v.plus.has(mark(c, k, n)) ? `w-${c} w-plus` : 'w-same';
   const chips = (x, c) => x[c].map(n => { const i = `<i class="${kind(c, x.k, n)}">${esc(n)}</i>`; return v ? i : `<button class="w-bed" data-n="${esc(n)}" aria-pressed="false">${i}</button>`; }).join(''), num = (x, c) => x[c].filter(n => !v || !v.cut.has(mark(c, x.k, n))).length;
   if(v) h += `<div id="hist">更改 ${v.i + 1}/${v.of}<span>${timeOf(v.t)}</span></div>`;
-  h += `<div id="sum">${topOf(s, v).map(x => `<div class="w-${x.c}"><b>${x.name}</b><i>${x.n}${x.by.length ? `<u>${x.by.map(y => `(${y})`).join('<br>')}</u>` : ''}</i></div>`).join('')}</div>`;
+  h += `<div id="sum"${S.split ? ' class="w-five"' : ''}>${topOf(s, v).map(x => `<div class="w-${x.c}"><b>${mv(x.name)}</b><i>${x.n}${x.by.length ? `<u>${x.by.map(y => `(${y})`).join('<br>')}</u>` : ''}</i></div>`).join('')}</div>`;
   h += `<div class="w-tools">${splitHTML()}${v ? '' : '<button id="unmark" data-act="unmark"></button>'}</div>`;
   const lines = S.split ? CATS.map(([c]) => [c]) : PAIR.map(([l]) => l);
   return h + l.map(x => { const n = lines.map(g => add(g.map(c => num(x, c)))), row = (html, c, n) => html ? `<div><p>${html}</p><b class="c-${c}" data-t="${n}" style="--d:${String(n).length}">${n}</b></div>` : '';
@@ -1353,7 +1354,7 @@ function nowHTML(){
 // 分頁二：統計。照病房張紙：橫行係病房，直欄係科，每科分 FU 同 New；同一科有幾個區就列埋每區幾多
 const shownDepts = () => byOrder([...new Set(S.wards.flatMap(w => [...w.depts, ...(w.days[day] ? [w.days[day].dept, ...inData(w.days[day].d)] : [])]))]);
 const onDepts = () => { const l = shownDepts(), on = l.filter(d => !S.hide.includes(d)); return on.length ? on : l; };
-const colsNow = () => S.split ? [['FU', x => x.old.length, ''], ['FU轉床', x => x.move.length, 'm'], ['New轉床', x => x.mnew.length, 'q'], ['New', x => x.new.length, 'n']] : [['FU', fu, ''], ['New', nu, 'n']];      // 每科有邊幾欄、底色
+const colsNow = () => S.split ? [['FU', x => x.old.length, ''], ['FUMOVE', x => x.move.length, 'm'], ['NewMOVE', x => x.mnew.length, 'q'], ['New', x => x.new.length, 'n']] : [['FU', fu, ''], ['New', nu, 'n']];      // 每科有邊幾欄、底色
 function form(){
   const depts = onDepts(), cols = colsNow();
   const rows = S.wards.map(w => { const r = w.days[day]; return {w, r, l:r ? rowsOf(w, r).filter(a => depts.includes(a.dept)) : []}; }); let run = 0;
@@ -1385,15 +1386,15 @@ function sumHTML(){
   if(!f.rows.some(x => x.r)) return h + noneHTML(f.rows.some(x => x.w.drafts[day]) ? '未儲存' : '未有紀錄');
   h += `<div class="w-tools">${splitHTML()}<button data-act="cols">${ICON.cols}顯示科<i>${f.depts.length}/${n}</i></button></div>`;
   const sp = (l, c) => `<td${c}>${l.length > 1 ? `<span class="w-sp"><em>${l.join('<br>')}</em><s>/</s>${add(l)}</span>` : l[0]}</td>`;
-  const k = f.cols.length, cls = f.cols.map(c => c[2] ? ` class="${c[2]}"` : ''), two = ['', ' class="n"'];      // m 舊症轉床、q 新症轉床、n 新症
+  const k = f.cols.length, cls = f.cols.map(c => c[2] ? ` class="${c[2]}"` : ''), two = ['', ' class="n"'];      // m 舊症MOVE、q 新症MOVE、n 新症
   const end = (n, run = '') => `<td class="tot">${n}</td><td class="cum">${run}</td>`, pair = (l, c) => `<td colspan="${k / 2}"${c}>${k === 2 && l[1] ? sp(l, '').slice(4, -5) : add(l)}</td>`;
   return h + `<div id="form"${f.depts.length * k > 4 ? ' class="tight"' : ''}><table><thead><tr><th class="date">${d.getDate()}/${d.getMonth()+1}</th>${f.depts.map(x => `<th colspan="${k}">${esc(x)}</th>`).join('')}<th class="tot">TOTAL</th><th class="cum">累積</th></tr>
-    <tr><th></th>${f.depts.map(() => f.cols.map((c, j) => `<th${cls[j]}>${c[0].replace('轉床', '<br>轉床')}</th>`).join('')).join('')}<th class="tot"></th><th class="cum"></th></tr></thead><tbody>
+    <tr><th></th>${f.depts.map(() => f.cols.map((c, j) => `<th${cls[j]}>${mv(c[0]).replace('<em', '<br><em')}</th>`).join('')).join('')}<th class="tot"></th><th class="cum"></th></tr></thead><tbody>
     ${f.rows.map(x => `<tr data-w="${esc(x.w.id)}"><td>${esc(x.w.name)}${!x.r && x.w.drafts[day] ? '<small>未儲存</small>' : ''}</td>${x.by.map(b => cls.map((c, j) => b ? sp(k > 2 && (j === 1 || j === 2) ? [add(b[j])] : b[j], c) : `<td${c}></td>`).join('')).join('')}${x.r ? end(x.all, x.run) : end('')}</tr>`).join('')}
     <tr class="sub"><td>Subtotal</td>${f.sub.map(l => l.map((n, j) => `<td${cls[j]}>${n}</td>`).join('')).join('')}${end(f.all)}</tr>
-    <tr class="duo"><td><span class="w-nb">舊<em>症</em>＋轉床</span> <span class="w-nb">新<em>症</em>＋轉床</span></td>${f.four.map(l => pair([l[0], l[1]], two[0]) + pair([l[3], l[2]], two[1])).join('')}${end(f.all)}</tr>
+    <tr class="duo"><td><span class="w-nb">舊<em>症</em>＋MOVE</span> <span class="w-nb">新<em>症</em>＋MOVE</span></td>${f.four.map(l => pair([l[0], l[1]], two[0]) + pair([l[3], l[2]], two[1])).join('')}${end(f.all)}</tr>
     <tr><td><span class="w-nb">FU +</span> <span class="w-nb">New</span></td>${f.sub.map(l => `<td colspan="${k}">${add(l)}</td>`).join('')}${end(f.all)}</tr></tbody></table></div>
-    <table class="area"><thead><tr><th>區域</th>${(k > 2 ? CATS.map(x => wrap(x[1])) : ['舊症<wbr>＋轉床', '新症<wbr>＋轉床']).map(x => `<th>${x}</th>`).join('')}<th>總數</th></tr></thead><tbody>
+    <table class="area"><thead><tr><th>區域</th>${(k > 2 ? CATS.map(x => wrap(x[1])) : ['舊症<wbr>＋MOVE', '新症<wbr>＋MOVE'].map(mv)).map(x => `<th>${x}</th>`).join('')}<th>總數</th></tr></thead><tbody>
     ${f.rows.filter(x => x.r).map(x => (many ? `<tr class="grp"><td colspan="${k + 2}">${esc(x.w.name)}</td></tr>` : '') + x.l.map(a => `<tr><td>${esc(a.name)}${other(a.k) ? '' : `<small>${esc(a.dept)}</small>`}</td>${f.cols.map(c => cell(c[1](a))).join('')}${cell(every(a))}</tr>`).join('')).join('')}
     <tr class="sum"><td>合計</td>${f.cols.map((c, j) => `<td>${add(f.sub.map(x => x[j]))}</td>`).join('')}<td>${f.all}</td></tr></tbody></table>`;
 }
@@ -1453,7 +1454,7 @@ function asText(){
   if(S.scope === 'sum'){
     const f = form(), part = l => add(l) + (l.length > 1 ? `（${l.join('/')}）` : ''), out = [`${title()} ${dayText(day)}`];
     for(const x of f.rows) if(x.r) out.push('', `${x.w.name} 總數 ${x.all}（累積 ${x.run}）`, ...f.depts.flatMap((d, i) => x.by[i] ? [`${d}：${f.cols.map((c, j) => `${c[0]} ${part(x.by[i][j])}`).join('、')}`] : []));
-    return out.concat('', ...f.depts.map((d, i) => `${d} ${add(f.sub[i])}（${f.cols.map((c, j) => `${c[0]} ${f.sub[i][j]}`).join('、')}）${f.cols.length > 2 ? `\n舊症＋舊症轉床 ${f.four[i][0] + f.four[i][1]}、新症＋新症轉床 ${f.four[i][2] + f.four[i][3]}` : ''}`), `總數 ${f.all}`).join('\n');
+    return out.concat('', ...f.depts.map((d, i) => `${d} ${add(f.sub[i])}（${f.cols.map((c, j) => `${c[0]} ${f.sub[i][j]}`).join('、')}）${f.cols.length > 2 ? `\n舊症＋舊症MOVE ${f.four[i][0] + f.four[i][1]}、新症＋新症MOVE ${f.four[i][2] + f.four[i][3]}` : ''}`), `總數 ${f.all}`).join('\n');
   }
   const r = w.days[day], v = seen();
   if(v){                                           // 睇緊歷史：淨係寫嗰次加咗、減咗邊啲
@@ -1586,18 +1587,18 @@ function aiPrompt(){
 【每欄點填】
 - 日期：YYYY-MM-DD。紙上冇寫年份，就用最近 ${day} 嗰個日子；冇寫日期用 ${day}
 - 病房、科：只可以用下面清單入面嘅名，一個字都唔好改。紙上冇寫病房就填 ${w.name}，冇寫科就填 ${w.dept}
-- 類別：只可以係 舊症、舊症轉床、新症轉床、新症 其中一個
+- 類別：只可以係 舊症、舊症MOVE、新症MOVE、新症 其中一個
 - 床號：數字，後面最多一個大寫英文字，例如 12、10A。唔好寫「床」「號」
 
 【病房清單】
 ${S.wards.map(x => { const r = rangeText({rs:x.areas.flatMap(a => a.rs)}); return `- ${x.name}：科有 ${[x.dept, ...deptsOf(x).filter(d => d !== x.dept)].join('、')}${r ? `；${x.dept} 床號範圍 ${r}` : ''}`; }).join('\n')}
 
 【類別點分】
-- FU、F/U、舊 → 舊症
+- FU、F/U、O、舊 → 舊症
 - New、N、新 → 新症
-- 舊症而且有「轉床」、T/F 或者箭嘴 → 舊症轉床
-- 新症而且有「轉床」、T/F 或者箭嘴 → 新症轉床
-- 轉床寫住「12 → 15」，床號填箭嘴後面嗰個（15）
+- 舊症而且寫住 Move（要做行路運動）→ 舊症MOVE
+- 新症而且寫住 Move（要做行路運動）→ 新症MOVE
+- 寫住「12 → 15」，床號填箭嘴後面嗰個（15）
 
 【要留意】
 - 「3-7」要拆開做 3、4、5、6、7，一行一個
@@ -1610,8 +1611,8 @@ ${S.wards.map(x => { const r = rangeText({rs:x.areas.flatMap(a => a.rs)}); retur
 【例子】（淨係示範格式，唔好抄入去）
 ${HEAD}
 ${day},${eg},舊症,3
-${day},${eg},舊症轉床,10A
-${day},${eg},新症轉床,14
+${day},${eg},舊症MOVE,10A
+${day},${eg},新症MOVE,14
 ${day},${eg},新症,21`;
 }
 const nfkc = s => s.normalize('NFKC').trim();
@@ -1622,7 +1623,8 @@ function dayOf(s){
   const at = y => `${y}-${p2(+m)}-${p2(+d)}`, l = (+y ? [+y] : [now, now - 1, now + 1]).map(at).filter(okDay);
   return l.sort((a, b) => Math.abs(dateOf(a) - dateOf(today())) - Math.abs(dateOf(b) - dateOf(today())))[0] || null;
 }
-function catOf(s){ const o = /舊|旧|f\/?u|old/i.test(s), n = /新|new|^n$/i.test(s), t = /轉|转|t\/f|transfer/i.test(s); return o === n ? null : o ? (t ? 'move' : 'old') : t ? 'mnew' : 'new'; }
+function catOf(s){ const o = /舊|旧|f\/?u|old|^o\b/i.test(s), n = /新|new|^n\b/i.test(s), t = /move|行路|轉床/i.test(s);      // 第十七版之前嘅檔寫「轉床」
+  return o === n ? null : o ? (t ? 'move' : 'old') : t ? 'mnew' : 'new'; }
 function wardOf(s){                                // 一模一樣先，冇就睇開頭：紙上寫「1C」，病房叫「1C病房(骨科)」
   const f = x => nfkc(x).replace(/[\s"]/g, '').toUpperCase(), t = f(s), pre = (a, b) => a.startsWith(b) && !/[\dA-Z]/.test(a[b.length]);
   const same = S.wards.filter(w => f(w.name) === t); if(same.length) return same.includes(ward()) ? ward() : same[0];
