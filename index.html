@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <!-- 版本號：上載前一定要改（格式 日期-次數） -->
-<script>window.__HW_VER='2027.01.02-7';</script>
+<script>window.__HW_VER='2027.01.02-8';</script>
 <!-- 畫面出之前就套用顏色，唔會閃。key 要同下面 KEY 一樣 -->
 <script>try{var m=/"theme":"(\w+)"/.exec(localStorage.getItem('hospital-worker.v5')||'');if(m)document.documentElement.dataset.theme=m[1]}catch(e){}</script>
 <style>
@@ -383,7 +383,8 @@ dialog .w-btn{width:100%;margin-top:10px;background:var(--bg)}
 dialog textarea{display:block;width:100%;height:30vh;padding:12px 14px;border:0;border-radius:14px;background:var(--deep);color:var(--ink);font:16px/1.5 ui-monospace,Menlo,monospace;resize:none}
 dialog.w-paste{margin:0 auto auto;padding-top:calc(var(--st) + 18px);border-radius:0 0 22px 22px;animation:none}
 .w-to{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin-bottom:14px;padding:4px;border-radius:14px;background:var(--deep)} .w-to button{min-height:50px;border-radius:11px;font-weight:700;line-height:1.25} .w-to small{display:block;font-size:14px;font-weight:600} .w-to [aria-pressed=true]{background:var(--plate);color:var(--pin)}
-.w-got{margin:0 4px;padding:11px 0;border-top:1px solid var(--line)} .w-got b{font-size:18px} .w-got div{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px} .w-got i{padding:5px 10px;border-radius:9px;color:var(--on);font-style:normal;font-weight:700;white-space:nowrap}
+.w-got{display:flex;flex-wrap:wrap;align-items:center;gap:7px 10px;margin:0 4px;padding:11px 0;border-top:1px solid var(--line)} .w-got b{font-size:18px} .w-got b+em{padding:3px 8px;border-radius:7px;background:var(--plate);color:var(--pin);font-size:14px;font-style:normal;font-weight:700} .w-got small{margin-left:auto;font-size:16px;font-weight:700} .w-got div{display:flex;flex-wrap:wrap;gap:5px;width:100%} .w-got i{padding:4px 8px;font-size:15px;border-radius:9px;color:var(--on);font-style:normal;font-weight:700;white-space:nowrap}
+dialog.w-take{padding-bottom:0} .w-foot{position:sticky;bottom:0;padding:2px 0 calc(var(--sb) + 18px);background:var(--raise);box-shadow:0 -14px 14px -14px rgba(0,0,0,.35)}
 .w-bad{margin:0 4px;padding:11px 0 4px;border-top:1px solid var(--line);color:var(--bad);font-weight:600} .w-bad b{font-size:18px} .w-bad div{margin-top:6px;overflow-wrap:anywhere} .w-bad section{max-height:30vh;overflow-y:auto;overscroll-behavior:contain}
 dialog .w-btn.pick{justify-content:space-between;text-align:left}
 dialog .w-ward .w-btn{margin:0} dialog .w-ward .pick{padding:0 14px 0 16px}
@@ -414,6 +415,7 @@ dialog .w-btn.main{background:var(--plate)} dialog .w-btn.red{background:var(--d
   #setup header{padding-inline:28px} #profs{padding-inline:28px}
   #setupBody>.w-btn{display:flex}
 }
+@media(max-height:760px){#home{gap:26px} #doors{grid-template-columns:repeat(4,1fr);gap:7px} #doors div{padding:12px 2px;border-radius:12px;font-size:15px} #doors i{margin-top:4px;font-size:18px}} @media(max-height:600px){#doors{display:none}}
 @media(max-height:700px){.typing #editing,.typing #date,.typing #depts{display:none}}
 @media(max-width:380px){#bar.w-in .w-btn{padding:0 11px} #keys,#abc div{gap:6px} #abc i{right:-5px} #profs h2{gap:10px;font-size:26px} #stat .w-split button{padding:0 9px} .w-tools>button{padding:0 10px} #form th,#form td{padding-inline:2px} #setupBody input[data-f=name]{padding:0 8px} .w-zone{grid-template-columns:26px minmax(0,1fr) 54px 54px 34px 34px;gap:4px} .w-zone .w-icon{width:34px} #setup header .w-btn{padding:0 13px}}
 @media(max-width:350px){#bar.w-in{gap:8px;padding-inline:12px} #bar.w-in .w-group{gap:6px} #bar.w-in .w-btn{padding:0 10px} #bar.w-in [data-act=stat] svg,#bar.w-in .w-btn:not(.main)[data-act=ok] svg{display:none} .w-prof{grid-template-columns:22px minmax(0,1fr) repeat(3,34px)} .w-prof .w-icon{width:34px} .w-prof .go{padding-inline:12px} .w-tools>button svg{display:none} #profs h2{gap:8px;font-size:20px} #profs .w-logo{width:44px} #tabs button,#scope button{font-size:15px} #sum div{padding-inline:6px 1px} #sum b{font-size:13.5px} #sum i{font-size:30px} table.days td:not(:first-child),table.area td:not(:first-child){font-size:18px} th{font-size:14px} #setupBody .w-group .w-btn{font-size:16px} .w-zone{grid-template-columns:22px minmax(0,1fr) 50px 50px 32px 32px;gap:4px} .w-zone .w-icon{width:32px} #setupBody input[data-f=name]{padding:0 6px;font-size:17px} .w-dept{grid-template-columns:22px minmax(0,1fr) 32px} .w-dept .w-icon{width:32px} .w-past .w-btn svg{display:none} #bar.w-past .w-icon{width:38px} #setup header{gap:2px;padding-inline:10px} #setup h2{padding-left:4px;font-size:18px} #setup header .w-icon{width:38px} #depts{gap:0} #depts button{min-width:60px;padding:0 6px;gap:4px;font-size:15px} #form td:not(:first-child){min-width:30px;font-size:18px} #dayBtn{padding:0 10px} #bar{gap:8px} #bar .w-btn{padding:0 12px;gap:6px} #bar .w-group{gap:8px} th{padding-left:0;font-size:13px}}
@@ -434,7 +436,7 @@ dialog .w-btn.main{background:var(--plate)} dialog .w-btn.red{background:var(--d
     <button class="w-icon w-out" aria-label="分享"></button><button class="w-icon w-set0" aria-label="設定"></button>
     <div id="doors" aria-hidden="true"><div>A 區<i>1–10</i></div><div>B 區<i>11–20</i></div><div>C 區<i>21–30</i></div><div>D 區<i>31–40</i></div></div>
     <h2></h2>
-    <div class="w-start"><button id="first" class="w-btn main">創立病房</button><button id="homeProf" class="w-btn">主頁</button><button id="homeIn" class="w-btn">匯入全部資料</button></div>
+    <div class="w-start"><button id="first" class="w-btn main">創立病房</button><button id="homeBeds" class="w-btn">匯入床位</button><button id="homeProf" class="w-btn">主頁</button><button id="homeIn" class="w-btn">匯入全部資料</button></div>
   </main>
 
   <main id="profs" class="w-scroll" hidden></main>
@@ -709,7 +711,7 @@ function changed(){
   return moved + [...new Set([...Object.keys(more), ...Object.keys(less)])].reduce((n, x) => n + Math.max(more[x] || 0, less[x] || 0), 0);
 }
 const listOf = aid => data()[S.cat][aid] || (data()[S.cat][aid] = []);
-const areasAll = () => { const w = ward(), r = w.days[day]; return w.areas.concat(r ? rest(data(), r.areas) : []); };
+const areasOf = (w, k, d) => w.areas.concat(w.days[k] ? rest(d, w.days[k].areas, w) : []), areasAll = () => areasOf(ward(), day, data());
 const areasNow = () => { const x = dept(); return x === ward().dept ? areasAll() : [{id:'#' + x, name:x, rs:[]}]; };
 // 區域範圍改咗：本來啱區嘅號碼，跟新範圍搬去新區
 function reroute(d, was, now){
@@ -735,7 +737,9 @@ function dropWard(p, w){ p.wards = p.wards.filter(x => x !== w); if(p.cur === w.
 function newWard(){
   const born = {cur:S.cur, view:S.view, cat:S.cat}, w = makeWard(S.wards);      // born：取消創立就返去呢度
   S.wards.push(w); tidyDepts(); S.cur = w.id; S.view = 'in'; S.cat = 'old'; D = null; day = today();
-  save(); render(); openSetup('wName', born);
+  save(); render(); openSetup('wName', born); persist();
+}
+function persist(){                                // 叫瀏覽器唔好自動清走資料
   try{ if(navigator.storage && navigator.storage.persist && !/Firefox/.test(navigator.userAgent)) navigator.storage.persist().catch(()=>{}); }catch(e){}
 }
 
@@ -1200,6 +1204,11 @@ function sortable(box, row, grip, hold, done){
 }
 
 /* ================= 儲存 ================= */
+function keep(w, k, d){                            // 將輸入緊嗰份 d 變做 w 喺 k 嗰日嘅紀錄；未寫入手機，跟住要 save()
+  const out = blank(), was = w.days[k];
+  for(const [c] of CATS) for(const [x, l] of Object.entries(d[c])) if(l.length) out[c][x] = l.map(y => y.n);
+  w.days[k] = {t:Date.now(), dept:w.dept, areas:copyAreas({areas:areasOf(w, k, d)}), d:out, log:logNext(w, was, out), ...ticked((was && was.mk) || [], out)}; delete w.drafts[k]; W = null;
+}
 function store(done){
   const w = ward(), d = data(), same = dups(d);
   if(!w.drafts[day]) return done();
@@ -1209,10 +1218,7 @@ function store(done){
     D = x[0]; S.cat = x[1]; save(); render();
     const c = areasEl.querySelector('.dup'); if(c) reveal(c.closest('.w-area'));
   });
-  const out = blank();
-  for(const [c] of CATS) for(const [k, l] of Object.entries(d[c])) if(l.length) out[c][k] = l.map(x => x.n);
-  const was = w.days[day];
-  w.days[day] = {t:Date.now(), dept:w.dept, areas:copyAreas({areas:areasAll()}), d:out, log:logNext(w, was, out), ...ticked((was && was.mk) || [], out)}; delete w.drafts[day]; W = null;
+  const was = w.days[day]; keep(w, day, d);
   if(!save()){ if(was) w.days[day] = was; else delete w.days[day]; w.drafts[day] = d; return; }      // 存唔到：留返喺未儲存
   done();
 }
@@ -1564,10 +1570,11 @@ $('shareIn').onchange = async e => {
   const [s] = await readFile(f); if(!busy()) takeShare(s);
 };
 
-/* ================= 匯入床位：影低張紙 → AI 出 CSV → 填入。填咗當未儲存，對過先撳「儲存」 =================
+/* ================= 匯入床位：影低張紙 → AI 出清單俾人對，同時出 CSV → 匯入即刻儲存 =================
    一行一個床位：日期,病房,科,類別,床號。提示詞（aiPrompt）同讀法（readBeds）要一齊改 */
 const HEAD = '日期,病房,科,類別,床號', ASK = '請睇我影嘅病房床位紙';
-let queue = [];                                   // 匯入咗但未儲存嘅病房，儲存完一個就去下一個
+const DEMO = '9Z';                                // 提示詞例子用嘅假病房，讀檔見到唔會填
+let queue = [];                                   // 匯入咗但要人手執嘅病房（有重複或者填唔到），儲存完一個就去下一個
 function showWard(w){                              // 去嗰個病房，停喺有號碼嗰科、嗰個類別
   const d = w.drafts[day] || blank(), on = (c, x) => Object.entries(d[c]).some(([k, l]) => l.length && (other(k) ? k.slice(1) : w.dept) === x);
   const l = [w.dept, ...w.depts.filter(x => x !== w.dept)], x = l.find(x => CATS.some(([c]) => on(c, x))) || w.dept;
@@ -1575,45 +1582,62 @@ function showWard(w){                              // 去嗰個病房，停喺�
   save(); render(); areasEl.scrollTop = 0;
 }
 function aiPrompt(){
-  const w = ward(), q = v => /[",]/.test(v) ? '"' + v.replace(/"/g, '') + '"' : v, eg = [w.name, w.dept].map(q).join();
-  return `${ASK}，將每個床位抄做一個 CSV 檔。嚴格跟以下格式，唔好加減欄，唔好解釋。
+  const w = ward(), l = S.wards.map(x => { const r = rangeText({rs:x.areas.flatMap(a => a.rs)}); return `- ${x.name}：科有 ${[x.dept, ...deptsOf(x).filter(d => d !== x.dept)].join('、')}${r ? `；${x.dept} 床號範圍 ${r}` : ''}`; });
+  return `${ASK}，喺同一個回覆入面做兩樣嘢：先列清單俾我對，跟住即刻出 CSV 檔案。唔使等我答，嚴格跟以下規則。
 
-【檔案】
-- 檔名 beds-${day}.csv，UTF-8 編碼
-- 出唔到檔案，就淨係出一個 CSV 代碼框
+【張紙點睇】
+- 一行一個病房。淨係睇「Case」嗰格，由左至右，每個號碼係一個床位
+- 圈住 = 新症；冇圈 = 舊症；號碼下面間線都係舊症
+- Highlight（螢光筆，多數係粉紅色）或者寫住 Move = MOVE（要做行路運動）
+- 所以類別得四個：
+  冇圈、冇 highlight → 舊症
+  冇圈、有 highlight → 舊症MOVE
+  圈住、有 highlight → 新症MOVE
+  圈住、冇 highlight → 新症
+- 號碼旁邊寫住「→23」= 搬咗去 23 號床：填 23，唔好填舊嗰個。類別照舊
+- 號碼後面跟住一個一樣大細嘅英文字（例如 33X、10A），係床號一部分，要抄
+- 打大交叉、塗黑咗、塗改液遮咗 = 唔要。塗改液上面重新寫過，就抄新嗰個
+
+【唔使理】
+- 號碼上面或者右上角細細個嘅英文字（負責人簡寫，一至兩個字母）
+- 號碼上面劃咗一條斜線：照抄個號碼。小心條斜線令 1 似 7、0 似 8
+- 筆嘅顏色、Call 嗰格嘅剔、Tel 嗰格嘅電話號碼
+- 右邊 O、N 兩欄，同埋表外面所有總數（包括寫住 Move、Med 跟住兩個數字嗰啲）：唔好抄，亦唔好用嚟對數或者改清單
+- 病人姓名、身份證號碼、病歷號碼：唔好抄
+
+【第一部分：清單】跟紙上面嘅病房次序，每個病房咁樣寫，冇嘅類別唔使寫，成行冇號碼就寫「冇」：
+${DEMO}（MED）共 5 個
+舊症：3、12
+新症：21
+舊症MOVE：15
+新症MOVE：33X
+最尾寫「總共 N 個床位」，再列出睇唔清嘅床位：邊個病房、第幾個號碼、可能係咩
+
+【第二部分：CSV 檔案】
+- 檔名 beds-日期.csv，例如 beds-${day}.csv，UTF-8 編碼，要可以下載。真係出唔到檔案，先改用一個 CSV 代碼框
 - 第一行一定係：${HEAD}
-- 之後一行一個床位，次序跟紙上面嘅次序
-
-【每欄點填】
-- 日期：YYYY-MM-DD。紙上冇寫年份，就用最近 ${day} 嗰個日子；冇寫日期用 ${day}
-- 病房、科：只可以用下面清單入面嘅名，一個字都唔好改。紙上冇寫病房就填 ${w.name}，冇寫科就填 ${w.dept}
+- 之後一行一個床位，次序跟紙。行數要同清單嘅總數一樣，出之前數一次
+- 日期：YYYY-MM-DD。紙上面係「日/月/年」，2/1/27 即係 2027-01-02。冇寫年份就用最近 ${day} 嗰個；冇寫日期就用 ${day}
+- 病房：照抄 Ward 嗰欄，例如 1A、CCU${l.length ? '。下面清單有同一個病房，就用清單嗰個名' : ''}
+- 科：睇張表嘅標題，Medical → MED，Orthopaedic → ORT，其他用英文大階縮寫；冇標題就填 ${w ? w.dept : DEPTS[0]}
 - 類別：只可以係 舊症、舊症MOVE、新症MOVE、新症 其中一個
-- 床號：數字，後面最多一個大寫英文字，例如 12、10A。唔好寫「床」「號」
-
-【病房清單】
-${S.wards.map(x => { const r = rangeText({rs:x.areas.flatMap(a => a.rs)}); return `- ${x.name}：科有 ${[x.dept, ...deptsOf(x).filter(d => d !== x.dept)].join('、')}${r ? `；${x.dept} 床號範圍 ${r}` : ''}`; }).join('\n')}
-
-【類別點分】
-- FU、F/U、O、舊 → 舊症
-- New、N、新 → 新症
-- 舊症而且寫住 Move（要做行路運動）→ 舊症MOVE
-- 新症而且寫住 Move（要做行路運動）→ 新症MOVE
-- 寫住「12 → 15」，床號填箭嘴後面嗰個（15）
-
-【要留意】
-- 「3-7」要拆開做 3、4、5、6、7，一行一個
-- 床號上面劃咗一條斜線照抄；成個塗黑咗先唔好抄
-- 睇唔清唔好估：嗰個字寫 ?（例如 1?）；分唔到類別，類別寫 ?
+- 床號：數字，後面最多一個大階英文字。唔好寫「床」「號」；「3-7」要拆開做 3、4、5、6、7
+- 睇唔清唔好估：清單同檔案都喺號碼後面加 ?，例如 23?
 - 同一個床號出現兩次，照抄兩行
-- 唔好抄病人姓名、身份證號碼、病歷號碼
-- 出檔之前數一次，每個類別嘅行數要同紙上面一樣
+- 幾張相就全部放入同一個檔案
 
-【例子】（淨係示範格式，唔好抄入去）
+我話邊個要改，就改好之後，再出一次成份清單同成個檔案。
+${l.length ? `
+【App 已經有嘅病房】
+${l.join('\n')}
+` : ''}
+【例子】（${DEMO} 係假病房，淨係示範格式，唔好抄入去）
 ${HEAD}
-${day},${eg},舊症,3
-${day},${eg},舊症MOVE,10A
-${day},${eg},新症MOVE,14
-${day},${eg},新症,21`;
+${day},${DEMO},MED,舊症,3
+${day},${DEMO},MED,舊症,12
+${day},${DEMO},MED,新症,21
+${day},${DEMO},MED,舊症MOVE,15
+${day},${DEMO},MED,新症MOVE,33X`;
 }
 const nfkc = s => s.normalize('NFKC').trim();
 // 日期：2027-01-02、2027/1/2、2/1/2027、2/1、1月2日。冇寫年份就揀最近今日嗰年；讀唔到回 null
@@ -1625,16 +1649,24 @@ function dayOf(s){
 }
 function catOf(s){ const o = /舊|旧|f\/?u|old|^o\b/i.test(s), n = /新|new|^n\b/i.test(s), t = /move|行路|轉床/i.test(s);      // 第十七版之前嘅檔寫「轉床」
   return o === n ? null : o ? (t ? 'move' : 'old') : t ? 'mnew' : 'new'; }
-function wardOf(s){                                // 一模一樣先，冇就睇開頭：紙上寫「1C」，病房叫「1C病房(骨科)」
-  const f = x => nfkc(x).replace(/[\s"]/g, '').toUpperCase(), t = f(s), pre = (a, b) => a.startsWith(b) && !/[\dA-Z]/.test(a[b.length]);
+const plainName = x => nfkc(x).replace(/[\s"]/g, '').toUpperCase();
+function wardOf(s){                                // 一模一樣先，冇就睇開頭：紙上寫「1C」，病房叫「1C病房(骨科)」。冇就回 null，幾個都似就回 0
+  const f = plainName, t = f(s), pre = (a, b) => a.startsWith(b) && !/[\dA-Z]/.test(a[b.length]);
   const same = S.wards.filter(w => f(w.name) === t); if(same.length) return same.includes(ward()) ? ward() : same[0];
-  const l = t ? S.wards.filter(w => pre(f(w.name), t) || pre(t, f(w.name))) : []; return l.length === 1 ? l[0] : null;
+  const l = t ? S.wards.filter(w => pre(f(w.name), t) || pre(t, f(w.name))) : []; return l.length > 1 ? 0 : l[0] || null;
 }
-// 回傳 {rows:[{day, w, dept, cat, n}], bad:[[第幾行, 原文, 點解]]}；搵唔到標題行就回 null
+const deptIn = x => /^(MED|內科|内科)/.test(x) ? 'MED' : /^(ORT|骨科)/.test(x) ? 'ORT' : x;      // AI 可能照抄標題 Medical、Orthopaedic
+// 回傳 {rows:[{day, w, dept, cat, n}], bad:[[第幾行, 原文, 點解, 邊個病房]]}；搵唔到標題行就回 null
+// App 未有嘅病房：砌定一個（1 至 99 號），撳「匯入」嗰陣先真係加入配置
 function readBeds(text){
   const cut = (s, d) => { const out = ['']; let q = false; for(const c of s){ if(c === '"') q = !q; else if(c === d && !q) out.push(''); else out[out.length - 1] += c; } return out.map(nfkc); };
   const want = {day:/^(日期|date)$/i, ward:/^(病房|ward)$/i, dept:/^(科|科目|科別|dept|department)$/i, cat:/^(類別|类别|類型|type|category)$/i, n:/^(床號|床号|床位|床|號碼|bed|bed ?no\.?)$/i};
-  let at = null, sep = ''; const rows = [], bad = [];
+  let at = null, sep = ''; const rows = [], bad = [], born = new Map();
+  const birth = (s, x) => {
+    const k = plainName(s); let w = born.get(k);
+    if(!w){ w = Object.assign(makeWard([]), {name:nfkc(s).replace(/"/g, ''), dept:x || DEPTS[0]}); w.areas[0].rs = [[1, 99]]; born.set(k, w); }
+    if(x && !w.depts.includes(x)) w.depts.push(x); return w;
+  };
   for(const [i, s] of text.replace(/^\uFEFF/, '').split(/\r\n?|\n/).entries()){
     if(i > 9999) break;
     if(!at){
@@ -1643,13 +1675,20 @@ function readBeds(text){
     }
     if(/^\s*```/.test(s)) break;                   // 代碼框完咗
     const l = cut(s, sep), g = k => at[k] < 0 ? '' : l[at[k]] || ''; if(l.every(c => /^[:-]*$/.test(c))) continue;
-    const no = why => bad.push([i + 1, s.trim().slice(0, 60), why]);
-    const w = g('ward') ? wardOf(g('ward')) : ward(), day = g('day') ? dayOf(g('day')) : '', cat = catOf(g('cat'));
-    const x = g('dept').toUpperCase(), dept = !w ? '' : x ? [w.dept, ...w.depts].find(d => nfkc(d).toUpperCase() === x) : w.dept;
-    const beds = g('n').toUpperCase().replace(/[床號号#]/g, '').split(/[\s、,\/]+/).filter(Boolean);
-    if(!w) no('冇呢個病房'); else if(day === null) no('日期唔啱'); else if(!dept) no(`${w.name} 冇呢科`); else if(!cat) no('分唔到類別');
+    const at0 = g('ward'), x = g('dept').toUpperCase(); let w = at0 ? wardOf(at0) : ward() || null;
+    const no = why => bad.push([i + 1, s.trim().slice(0, 60), why, w || null]), isNew = at0 && w === null;
+    if(isNew && plainName(at0) === DEMO){ no('係提示詞入面嘅例子'); continue; }
+    if(w === 0){ no(`有幾個病房都似 ${esc(at0.slice(0, 20))}`); continue; }
+    if(!at0 && !w){ no('冇寫病房'); continue; }
+    if(isNew && (at0.length > 20 || /[?？<>]/.test(at0) || S.wards.length + born.size > 400)){ no('病房睇唔清'); continue; }
+    if(isNew && (x.length > 20 || /[?？<>]/.test(x))){ no('科睇唔清'); continue; }
+    if(isNew) w = birth(at0, deptIn(x));
+    const day = g('day') ? dayOf(g('day')) : '', cat = catOf(g('cat')), own = d => [w.dept, ...w.depts].find(y => nfkc(y).toUpperCase() === d), dept = x ? own(x) || own(deptIn(x)) : w.dept;
+    const beds = g('n').toUpperCase().replace(/[床號号#]/g, '').replace(/^.*(?:→|->|➔|➜)/, '').split(/[\s、,\/]+/).filter(Boolean);
+    if(day === null) no('日期唔啱'); else if(!dept) no(`${esc(w.name)} 冇呢科`); else if(!cat) no('分唔到類別');
     else if(!beds.length || beds.some(n => !/^\d{1,4}[A-Z]?$/.test(n))) no('床號睇唔清');
-    else for(const b of beds){ const n = b.replace(/^0+(?=\d)/, ''); dept === w.dept && !zonesOf(w.areas, n).length ? no(`${w.name} 冇區域包含 ${n} 號`) : rows.push({day, w, dept, cat, n}); }
+    else for(const b of beds){ const n = b.replace(/^0+(?=\d)/, ''); if(born.has(plainName(w.name)) && parseInt(n, 10) > 99) w.areas[0].rs = [[1, 9999]];
+      dept === w.dept && !zonesOf(w.areas, n).length ? no(`${esc(w.name)} 冇區域包含 ${n} 號`) : rows.push({day, w, dept, cat, n}); }
   }
   return at && {rows, bad};
 }
@@ -1666,7 +1705,7 @@ function bedSheet(){
 }
 const copyAsk = () => copyText(aiPrompt(), '已複製，貼去 AI 再加張相');
 async function pasteBeds(){
-  let t = ''; try{ t = await navigator.clipboard.readText(); }catch(e){} if(busy() || !ward() || S.view !== 'in') return;
+  let t = ''; try{ t = await navigator.clipboard.readText(); }catch(e){} if(busy() || picking || (ward() && S.view !== 'in')) return;
   if(t.trim() && !t.includes(ASK) && readBeds(t)) return takeBeds(t);
   openSheet('<h2>貼上 AI 出嘅文字</h2><textarea id="paste" spellcheck="false" autocapitalize="off" aria-label="AI 出嘅文字"></textarea><button class="w-btn main" data-y="1">讀取</button><button class="w-btn">取消</button>', b => { if(b.dataset.y) takeBeds(t); });
   sheet.className = 'w-paste'; $('paste').oninput = e => { t = e.target.value; }; t = '';
@@ -1678,7 +1717,7 @@ $('beds').onchange = async e => {
 };
 function takeBeds(t){
   if(t.includes(ASK)) return toast('呢份係提示詞，要貼 AI 出嘅內容');
-  const r = ward() && readBeds(t); if(!ward()) return;
+  const r = readBeds(t);
   if(!r || !(r.rows.length + r.bad.length)) return openSheet(`<h2>讀唔到床位</h2><p>第一行要係：${HEAD}</p><button class="w-btn main">複製 AI 提示詞</button>`, copyAsk);
   const days = [...new Set(r.rows.map(x => x.day || day))], off = days.length === 1 && days[0] !== day;      // 檔案寫嘅日子同而家揀緊嗰日唔同：俾人揀
   let here = false;
@@ -1686,19 +1725,21 @@ function takeBeds(t){
     const by = new Map(); for(const x of r.rows){ const k = here ? day : x.day || day, id = k + x.w.id; if(!by.has(id)) by.set(id, {k, w:x.w, l:[]}); by.get(id).l.push(x); }
     const l = [...by.values()], had = add(l.map(g => total(g.w.drafts[g.k] || (g.w.days[g.k] || {d:blank()}).d)));
     sheet.innerHTML = `<h2>${r.rows.length ? `匯入 ${r.rows.length} 個床位` : '冇床位填得入'}</h2>${off ? `<div class="w-to">${[[0, days[0], '檔案日期'], [1, day, '而家揀緊']].map(([v, k, n]) => `<button data-here="${v}" aria-pressed="${!!v === here}">${md(k)}<small>${n}</small></button>`).join('')}</div>` : ''}
-      ${l.map(g => `<div class="w-got"><b>${esc(g.w.name)}　${md(g.k)}</b><div>${CATS.map(([c, n]) => [c, n, g.l.filter(x => x.cat === c).length]).filter(x => x[2]).map(([c, n, m]) => `<i class="w-${c}">${n} ${m}</i>`).join('')}</div></div>`).join('')}
       ${r.bad.length ? `<div class="w-bad"><b>${r.bad.length} 個填唔到</b><section>${r.bad.slice(0, 40).map(([i, s, why]) => `<div>第 ${i} 行：${why}<br>${esc(s)}</div>`).join('')}${r.bad.length > 40 ? '<div>…</div>' : ''}</section></div>` : ''}
-      ${!r.rows.length ? '' : had ? `<button class="w-btn main" data-fill="1">取代原本 ${had} 個</button><button class="w-btn" data-fill="0">加落去</button>` : '<button class="w-btn main" data-fill="0">填入</button>'}<button class="w-btn">取消</button>`;
+      ${l.map(g => `<div class="w-got"><b>${esc(g.w.name)}　${md(g.k)}</b>${S.wards.includes(g.w) ? '' : '<em>新開</em>'}<small>${g.l.length} 個</small><div>${CATS.map(([c, n]) => [c, n, g.l.filter(x => x.cat === c).length]).filter(x => x[2]).map(([c, n, m]) => `<i class="w-${c}">${mv(n)} ${m}</i>`).join('')}</div></div>`).join('')}
+      <div class="w-foot">${!r.rows.length ? '' : had ? `<button class="w-btn main" data-fill="1">取代原本 ${had} 個</button><button class="w-btn" data-fill="0">加落去</button>` : '<button class="w-btn main" data-fill="0">匯入</button>'}<button class="w-btn">取消</button></div>`;
   };
-  openSheet('', null); draw();
+  openSheet('', null); sheet.className = 'w-take'; draw();
   sheet.onclick = e => {
     const b = e.target.closest('button'); if(e.target === sheet) return sheet.close(); if(!b) return;
     if(b.dataset.here){ here = b.dataset.here === '1'; return draw(); }
-    sheet.close(); if(b.dataset.fill) fillBeds(r.rows.map(x => ({...x, day:here ? day : x.day || day})), b.dataset.fill === '1');
+    sheet.close(); if(b.dataset.fill) fillBeds(r.rows.map(x => ({...x, day:here ? day : x.day || day})), b.dataset.fill === '1', r.bad);
   };
 }
-function fillBeds(rows, clear){
-  const by = new Map(), was = S.wards.map(w => [w, {...w.drafts}]); let n = 0;
+// 填入兼儲存。有重複號碼、或者有床位填唔到嘅病房：填咗先但唔儲存，帶人去執
+function fillBeds(rows, clear, bad){
+  const p = prof(), was = [p.wards, p.cur, p.depts, p.hide, p.wards.map(w => [w, {...w.drafts}, {...w.days}])], by = new Map(); let n = 0;
+  const born = [...new Set(rows.map(x => x.w))].filter(w => !p.wards.includes(w)); if(born.length){ p.wards = [...p.wards, ...born]; if(!p.cur) p.cur = born[0].id; tidyDepts(p); }
   for(const x of rows){
     const id = x.day + x.w.id, r = x.w.days[x.day]; let g = by.get(id);
     if(!g){ const d = clear ? blank() : JSON.parse(JSON.stringify(x.w.drafts[x.day] || fresh0(x.w, r))); by.set(id, g = {w:x.w, k:x.day, d, had:new Set(CATS.flatMap(([c]) => Object.entries(d[c]).flatMap(([k, l]) => l.map(y => mark(c, k, bed(y.n))))))}); }
@@ -1706,10 +1747,19 @@ function fillBeds(rows, clear){
     if(g.had.has(mark(x.cat, k, bed(x.n)))) continue;      // 加落去：本來有嘅唔使再加。檔案入面自己重複嗰啲照入，會變紅色
     (g.d[x.cat][k] || (g.d[x.cat][k] = [])).push({k:uid(), n:x.n}); n++;
   }
-  for(const {w, k, d} of by.values()) if(plain(d) !== plain(fresh0(w, w.days[k]))) w.drafts[k] = d; else delete w.drafts[k];
-  if(!save()){ for(const [w, d] of was) w.drafts = d; return; }
-  const l = [...by.values()], on = l.find(g => g.w === ward() && g.k === day) || l.find(g => g.k === day) || l[0];
-  day = on.k; queue = l.filter(g => g.k === day).map(g => g.w.id); showWard(on.w); toast(`已填入 ${n} 個，對過再儲存`);
+  const l = [...by.values()], miss = w => bad.filter(x => x[3] === w).length, stuck = [];
+  for(const g of l){
+    const same = plain(g.d) === plain(fresh0(g.w, g.w.days[g.k])), no = dups(g.d).size > 0 || miss(g.w) > 0;
+    if(same) delete g.w.drafts[g.k]; else if(no) g.w.drafts[g.k] = g.d; else keep(g.w, g.k, g.d);
+    if(no) stuck.push(g);
+  }
+  if(!save()){ [p.wards, p.cur, p.depts, p.hide] = was; for(const [w, a, b] of was[4]){ w.drafts = a; w.days = b; } W = null; return render(); }
+  const todo = stuck.length ? stuck : l, on = todo.find(g => g.w === ward() && g.k === day) || todo.find(g => g.k === day) || todo[0]; D = null; day = on.k; S.cur = on.w.id; if(born.length) persist();
+  if(stuck.length){
+    queue = stuck.filter(g => g.k === day).map(g => g.w.id); showWard(on.w); const m = miss(on.w);
+    return toast(m ? `${on.w.name} 有 ${m} 個填唔到，補返再儲存` : `${on.w.name} 有重複號碼，改好再儲存`);
+  }
+  S.scope = l.some(g => g.w !== on.w) ? 'sum' : 'now'; go('stat'); toast(n ? `已匯入 ${n} 個床位` : '呢啲床位本來已經有晒');
 }
 
 /* ================= 設定 ================= */
@@ -2138,6 +2188,7 @@ function toast(s){ const t = $('toast'); t.textContent = s; t.classList.add('ope
 /* ================= 掣 ================= */
 $('first').onclick = newWard;
 $('homeProf').onclick = pickProf;
+$('homeBeds').onclick = bedSheet;
 $('homeIn').onclick = () => $('file').click();
 $('logo').innerHTML = LOGO;
 $('logo').onclick = pickProf;                      // 返主頁
