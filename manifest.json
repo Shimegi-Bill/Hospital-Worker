@@ -1,6 +1,6 @@
 {
-  "name": "病房資料庫",
-  "short_name": "病房資料",
+  "name": "List Calculator",
+  "short_name": "List Calculator",
   "description": "輸入舊症、轉床、新症號碼，自動分區同出統計表",
   "start_url": "./",
   "scope": "./",
